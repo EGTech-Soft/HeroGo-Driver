@@ -44,7 +44,7 @@ class SignInScreen extends StatelessWidget {
                   Image.asset(Images.logo, width: 200),
                   const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                  Text('sign_in'.tr.toUpperCase(), style: robotoBlack.copyWith(fontSize: 30)),
+                  Text('sign_in'.tr.toUpperCase(), style: robotoBold.copyWith(fontSize: 30)),
                   const SizedBox(height: 50),
 
                   Container(

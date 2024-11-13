@@ -1,4 +1,4 @@
-package com.sixamtech.sixam_mart_delivery_app
+package com.tayarman.app
 
 import android.app.Activity
 import android.app.Application

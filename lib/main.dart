@@ -32,10 +32,10 @@ Future<void> main() async {
   if(GetPlatform.isAndroid) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
-        apiKey: "AIzaSyCic6Mw3RRPFcimXhwGidwhCN0tXY7HFFc",
-        appId: "1:1000163153346:android:9d8caf29b912e11606b25b",
-        messagingSenderId: "1000163153346",
-        projectId: "ammart-8885e",
+        apiKey: "AIzaSyDNRKozRGIBRZ9Qov1vw2ezXMSgUSRHpA8",
+        appId: "1:116334143611:android:3de185ee25d606eabddade",
+        messagingSenderId: "116334143611",
+        projectId: "tayar-man",
       ),
     );
   }else {
