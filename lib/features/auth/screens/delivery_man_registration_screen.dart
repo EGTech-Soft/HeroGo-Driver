@@ -35,13 +35,19 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _identityNumberController = TextEditingController();
+  final TextEditingController _idNumberController = TextEditingController();
+  // final TextEditingController _identityNumberController = TextEditingController();
+  final TextEditingController _vehicleNumberController = TextEditingController();
+  final TextEditingController _carNumberController = TextEditingController();
   final FocusNode _fNameNode = FocusNode();
   final FocusNode _lNameNode = FocusNode();
   final FocusNode _emailNode = FocusNode();
   final FocusNode _phoneNode = FocusNode();
   final FocusNode _passwordNode = FocusNode();
+  final FocusNode _idNumberNode = FocusNode();
   final FocusNode _identityNumberNode = FocusNode();
+  final FocusNode _carNumberNode = FocusNode();
+  final FocusNode _vehicleNumberNode = FocusNode();
   String? _countryDialCode;
 
   @override
@@ -55,11 +61,13 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     Get.find<AuthController>().pickDmImageForRegistration(false, true);
     Get.find<AuthController>().dmStatusChange(0.4, isUpdate: false);
     Get.find<AuthController>().validPassCheck('', isUpdate: false);
-    Get.find<AuthController>().setIdentityTypeIndex(Get.find<AuthController>().identityTypeList[0], false);
+    // Get.find<AuthController>().setIdentityTypeIndex(Get.find<AuthController>().identityTypeList[0], false);
     Get.find<AuthController>().setDMTypeIndex(0, false);
     Get.find<AddressController>().getZoneList();
     Get.find<AuthController>().getVehicleList();
   }
+
+  String? regionId;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +98,12 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
               List<DropdownItem<int>> zoneList = [];
               List<DropdownItem<int>> vehicleList = [];
               List<DropdownItem<int>> dmTypeList = [];
-              List<DropdownItem<int>> identityTypeList = [];
+              // List<DropdownItem<int>> identityTypeList = [];
+
+              List<DropdownItem<int>> regionslist = [];
+              List<DropdownItem<int>> userIdentityTypelist = [];
+              List<DropdownItem<int>> regionCitiesList = [];
+              // List<DropdownItem<int>> carTypeList = [];
 
               for(int index=0; index<authController.dmTypeList.length; index++) {
                 dmTypeList.add(DropdownItem<int>(value: index, child: SizedBox(
@@ -100,14 +113,32 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                   ),
                 )));
               }
-              for(int index=0; index<authController.identityTypeList.length; index++) {
-                identityTypeList.add(DropdownItem<int>(value: index, child: SizedBox(
+              // for(int index=0; index<authController.identityTypeList.length; index++) {
+              //   identityTypeList.add(DropdownItem<int>(value: index, child: SizedBox(
+              //     child: Padding(
+              //       padding: const EdgeInsets.all(8.0),
+              //       child: Text(authController.identityTypeList[index].tr),
+              //     ),
+              //   )));
+              // }
+
+              for(int index=0; index<authController.regionslist.length; index++) {
+                regionslist.add(DropdownItem<int>(value: index, child: SizedBox(
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Text(authController.identityTypeList[index].tr),
+                    child: Text('${authController.regionslist[index].nameAr}'),
                   ),
                 )));
               }
+              for (int index = 0; index < authController.regionCitiesList.length; index++) {
+                regionCitiesList.add(DropdownItem<int>(value: index, child: SizedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text('${authController.regionCitiesList[index].nameAr}'),
+                  ),
+                )));
+              }
+
               if(addressController.zoneList != null) {
                 for(int index=0; index<addressController.zoneList!.length; index++) {
                   zoneIndexList.add(index);
@@ -124,10 +155,19 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                   vehicleList.add(DropdownItem<int>(value: index + 1, child: SizedBox(
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Text('${authController.vehicles![index].type}'),
+                      child: Text('${authController.vehicles![index].nameAr}'),
                     ),
                   )));
                 }
+              }
+
+              for(int index=0; index<authController.UserIdentityTypesList.length; index++) {
+                userIdentityTypelist.add(DropdownItem<int>(value: index, child: SizedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text('${authController.UserIdentityTypesList[index]}'),
+                  ),
+                )));
               }
 
               return Column(children: [
@@ -302,7 +342,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                       child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.start, children: [
 
                         Row(children: [
-
+//second page
                           Expanded(child: Container(
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
@@ -327,7 +367,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
                               ),
                               items: dmTypeList,
-                              child: Text('${authController.dmTypeList[0]?.tr}'),
+                              child: const Text('حدد نوع العمل'),
                             ),
                           )
                           ),
@@ -357,11 +397,172 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
                               ),
                               items: zoneList,
-                              child: Text('${addressController.zoneList![0].name}'),
+                              child: const Text('اختر نطاق العمل'),
                             ),
                           ) : const Center(child: CircularProgressIndicator())),
                         ]),
 
+                        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+                        ///Identity Type
+                        Row(children: [
+                          Expanded(child: Container(
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                color: Theme.of(context).cardColor,
+                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                            ),
+                            child: CustomDropdown<int>(
+                              onChange: (int? value, int index) {
+                                authController.setIdentityIndex(index);
+                              },
+                              // indexZeroNotSelected: true,
+                              dropdownButtonStyle: DropdownButtonStyle(
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Dimensions.paddingSizeExtraSmall,
+                                  horizontal: Dimensions.paddingSizeExtraSmall,
+                                ),
+                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                              ),
+                              dropdownStyle: DropdownStyle(
+                                elevation: 10,
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                              ),
+                              // items: dmTypeList,
+                              items: userIdentityTypelist,
+                              child: Text('أختر نوع الهوية'.tr),
+                            ),
+                          )),
+                          const SizedBox(width: Dimensions.paddingSizeLarge),
+                          ///IdNumber
+                          Expanded(child: CustomTextFieldWidget(
+                            hintText: 'رقم الهوية'.tr,
+                            // titleText: 'Ex: XXXXXXXXXX',
+                            controller: _idNumberController,
+                            focusNode: _idNumberNode,
+                            inputAction: TextInputAction.done,
+                            // required: true,
+                            // validator: (value) => ValidateCheck.validateEmptyText(value, null),
+                          )),
+                        ]),
+                        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+                        ///Birthdate
+                        Row(children: [
+                          Expanded(
+                            child: GestureDetector( // استبدل GestureDetector بـ InkWell لو كنت تريد تأثير الضغط
+                              onTap: () async {
+                                // افتح الكاليندر واختر التاريخ
+                                DateTime? pickedDate = await showDatePicker(
+                                  context: context,
+                                  initialDate: DateTime.now(),
+                                  firstDate: DateTime(1900),
+                                  lastDate: DateTime.now(),
+                                );
+
+                                if (pickedDate != null) {
+                                  // تحديث القيمة في الـ Controller
+                                  authController.setBirthDate(pickedDate);
+                                  authController.birthDate.value = "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+                                }
+                              },
+                              child: Container(
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Dimensions.paddingSizeExtraSmall,
+                                  horizontal: Dimensions.paddingSizeExtraSmall,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  color: Theme.of(context).cardColor,
+                                  border: Border.all(color: Theme.of(context).primaryColor, width: 0.3),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Obx(() => Text(
+                                      authController.birthDate.value.isEmpty
+                                          ? 'اختر تاريخ الميلاد'
+                                          : authController.birthDate.value,
+                                      style: robotoRegular.copyWith(
+                                        fontSize: Dimensions.fontSizeDefault,
+                                        color: Theme.of(context).textTheme.bodyLarge!.color,
+                                      ),
+                                    )),
+                                    Icon(Icons.calendar_today, size: 20, color: Theme.of(context).primaryColor),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]),
+                        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+
+                        Row(children: [
+                          ///Regions
+                          Expanded(child:
+                          authController.getRegionsList() != null ? Container(
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                color: Theme.of(context).cardColor,
+                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                            ),
+                            child: CustomDropdown<int>(
+                              onChange: (int? value, int index) {
+                                authController.setRegionIndex(value);
+                                regionId = authController.regionslist[index].id;
+                              },
+                              dropdownButtonStyle: DropdownButtonStyle(
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Dimensions.paddingSizeExtraSmall,
+                                  horizontal: Dimensions.paddingSizeExtraSmall,
+                                ),
+                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                              ),
+                              dropdownStyle: DropdownStyle(
+                                elevation: 10,
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                              ),
+                              items: regionslist,
+                              child: const Text('أختر المنطقة'),
+                            ),
+                          ) : const Center(child: CircularProgressIndicator())),
+
+                          const SizedBox(width: Dimensions.paddingSizeLarge),
+                          ///City
+                          Expanded(child:
+                          authController.getRegionCities(regionId) != null ? Container(
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                color: Theme.of(context).cardColor,
+                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                            ),
+                            child: CustomDropdown<int>(
+                              onChange: (int? value, int index) {
+                                // authController.setRegionCitiesIndex(value);
+                              },
+                              dropdownButtonStyle: DropdownButtonStyle(
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Dimensions.paddingSizeExtraSmall,
+                                  horizontal: Dimensions.paddingSizeExtraSmall,
+                                ),
+                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                              ),
+                              dropdownStyle: DropdownStyle(
+                                elevation: 10,
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                              ),
+                              items: regionCitiesList,
+                              child: const Text('أختر المدينة'),
+                            ),
+                          ) : const Center(child: CircularProgressIndicator())),
+                        ]),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                         authController.vehicleIds != null ? Container(
@@ -388,45 +589,56 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                               padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
                             ),
                             items: vehicleList,
-                            child: Text('select_vehicle_type'.tr),
+                            child: Text('أختر نوع العربة'.tr),
                           ),
                         ) : const CircularProgressIndicator(),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            color: Theme.of(context).cardColor,
-                            border: Border.all(color: Theme.of(context).primaryColor, width: 0.3),
-                          ),
-                          child: CustomDropdown<int>(
-                            onChange: (int? value, int index) {
-                              authController.setIdentityTypeIndex(authController.identityTypeList[index], true);
-                            },
-                            dropdownButtonStyle: DropdownButtonStyle(
-                              height: 45,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Dimensions.paddingSizeExtraSmall,
-                                horizontal: Dimensions.paddingSizeExtraSmall,
-                              ),
-                              primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
-                            ),
-                            dropdownStyle: DropdownStyle(
-                              elevation: 10,
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                            ),
-                            items: identityTypeList,
-                            child: Text(authController.identityTypeList[0].tr),
-                          ),
+//
+//                         Container(
+//                           decoration: BoxDecoration(
+//                             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+//                             color: Theme.of(context).cardColor,
+//                             border: Border.all(color: Theme.of(context).primaryColor, width: 0.3),
+//                           ),
+//                           child: CustomDropdown<int>(
+//                             onChange: (int? value, int index) {
+//                               authController.setIdentityTypeIndex(authController.identityTypeList[index], true);
+//                             },
+//                             dropdownButtonStyle: DropdownButtonStyle(
+//                               height: 45,
+//                               padding: const EdgeInsets.symmetric(
+//                                 vertical: Dimensions.paddingSizeExtraSmall,
+//                                 horizontal: Dimensions.paddingSizeExtraSmall,
+//                               ),
+//                               primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+//                             ),
+//                             dropdownStyle: DropdownStyle(
+//                               elevation: 10,
+//                               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+//                               padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+//                             ),
+//                             items: identityTypeList,
+//                             child: Text(authController.identityTypeList[0].tr),
+//                           ),
+//                         ),
+//                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+//
+                        CustomTextFieldWidget(
+                          hintText: 'أدخل  رقم العربة',
+                          // authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
+                          //     : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
+                          controller: _carNumberController,
+                          focusNode: _carNumberNode,
+                          inputAction: TextInputAction.done,
                         ),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                         CustomTextFieldWidget(
-                          hintText: authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
-                              : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
-                          controller: _identityNumberController,
-                          focusNode: _identityNumberNode,
+                          hintText: 'Vehicle Sequence Number',
+                          // authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
+                          //     : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
+                          controller: _vehicleNumberController,
+                          focusNode: _vehicleNumberNode,
                           inputAction: TextInputAction.done,
                         ),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
@@ -572,15 +784,20 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     String email = _emailController.text.trim();
     String phone = _phoneController.text.trim();
     String password = _passwordController.text.trim();
-    String identityNumber = _identityNumberController.text.trim();
+    // String identityNumber = _identityNumberController.text.trim();
+
+    String idNumber = _idNumberController.text.trim();
+    String carNumber = _carNumberController.text.trim();
+    String vehicleSequenceNumber = _vehicleNumberController.text.trim();
 
     String numberWithCountryCode = _countryDialCode!+phone;
     PhoneValid phoneValid = await CustomValidatorHelper.isPhoneValid(numberWithCountryCode);
     numberWithCountryCode = phoneValid.phone;
 
-    if(identityNumber.isEmpty) {
-      showCustomSnackBar('enter_delivery_man_identity_number'.tr);
-    }else if(authController.pickedImage == null) {
+    // if(identityNumber.isEmpty) {
+    //   showCustomSnackBar('enter_delivery_man_identity_number'.tr);
+    // }else
+      if(authController.pickedImage == null) {
       showCustomSnackBar('upload_delivery_man_image'.tr);
     }else if (!phoneValid.isValid) {
       showCustomSnackBar('invalid_phone_number'.tr);
@@ -590,10 +807,23 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
       showCustomSnackBar('please_upload_identity_image'.tr);
     }else {
       authController.registerDeliveryMan(DeliveryManBodyModel(
-        fName: fName, lName: lName, password: password, phone: numberWithCountryCode, email: email,
-        identityNumber: identityNumber, identityType: authController.identityTypeList[authController.identityTypeIndex],
-        earning: authController.dmTypeIndex == 0 ? '1' : '0', zoneId: addressController.zoneList![addressController.selectedZoneIndex!].id.toString(),
-        vehicleId: authController.vehicles![authController.vehicleIndex! - 1].id.toString(),
+          fName: fName,
+          lName: lName,
+          password: password,
+          phone: numberWithCountryCode,
+          email: email,
+        // identityNumber: '0' /*identityNumber.toString()*/, identityType: '0',  //authController.identityTypeList[authController.identityTypeIndex]
+          earning: '0',
+          zoneId: addressController.zoneList![addressController.selectedZoneIndex!].id.toString(),  //authController.dmTypeIndex == 0 ? '1' :
+          vehicleId: authController.vehicles![authController.vehicleIndex! - 1].id.toString(),
+          identityTypeId: authController.identityId,
+          idNumber: idNumber,
+          dateOfBirth: authController.birthDateSend.toString(),
+          regionId: authController.regionId,
+          cityId: authController.cityId,
+          carTypeId: authController.carTypeId,
+          carNumber: carNumber,
+          vehicleSequenceNumber: vehicleSequenceNumber
       ));
     }
   }

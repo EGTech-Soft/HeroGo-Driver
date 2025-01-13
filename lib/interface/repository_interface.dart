@@ -4,4 +4,5 @@ abstract class RepositoryInterface<T> {
   Future<dynamic> delete(int? id);
   Future<dynamic> getList();
   Future<dynamic> get(int? id);
+
 }

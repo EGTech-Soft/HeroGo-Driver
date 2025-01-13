@@ -26,6 +26,9 @@ class AppConstants {
   static const String updateProfileUri = '/api/v1/delivery-man/update-profile';
   static const String notificationUri = '/api/v1/delivery-man/notifications?token=';
   static const String aboutUsUri = '/about-us';
+  static const String getRegions = '/api/v1/get-regions';                   // new
+  static const String getRegionCities = '/api/v1/get-cities';               // new
+  static const String getCarType = '/api/v1/car-types';                     // new
   static const String privacyPolicyUri = '/privacy-policy';
   static const String tramsAndConditionUri = '/terms-and-conditions';
   static const String driverRemoveUri = '/api/v1/delivery-man/remove-account?token=';

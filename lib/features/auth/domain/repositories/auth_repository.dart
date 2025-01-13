@@ -4,9 +4,11 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sixam_mart_delivery/api/api_client.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/models/delivery_man_body_model.dart';
-import 'package:sixam_mart_delivery/features/auth/domain/models/vehicle_model.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:sixam_mart_delivery/util/app_constants.dart';
+import '../models/car_type_model.dart';
+import '../models/region_cities_model.dart';
+import '../models/regions_model.dart';
 
 class AuthRepository implements AuthRepositoryInterface {
   final ApiClient apiClient;
@@ -25,12 +27,12 @@ class AuthRepository implements AuthRepositoryInterface {
   }
 
   @override
-  Future<List<VehicleModel>?> getList() async {
-    List<VehicleModel>? vehicles;
-    Response response = await apiClient.getData(AppConstants.vehiclesUri);
+  Future<List<CarTypeModel>?> getList() async {
+    List<CarTypeModel>? vehicles;
+    Response response = await apiClient.getData(AppConstants.getCarType);  //vehiclesUri
     if(response.statusCode == 200) {
       vehicles = [];
-      response.body.forEach((vehicle) => vehicles!.add(VehicleModel.fromJson(vehicle)));
+      response.body.forEach((nameAr) => vehicles!.add(CarTypeModel.fromJson(nameAr)));
     }
     return vehicles;
   }
@@ -168,6 +170,36 @@ class AuthRepository implements AuthRepositoryInterface {
   @override
   Future update(Map<String, dynamic> body) {
     throw UnimplementedError();
+  }
+
+  Future<List<RegionsModel>?> _getRegionsList() async {
+    List<RegionsModel>? regionsList;
+    Response response = await apiClient.getData(AppConstants.getRegions);
+    if (response.statusCode == 200) {
+      regionsList = [];
+      response.body.forEach((nameAr) => regionsList?.add(RegionsModel.fromJson(nameAr)));
+    }
+    return regionsList;
+  }
+
+  Future<List<RegionCitiesModel>?> _getRegionCities(String? regionId) async {
+    List<RegionCitiesModel>? regionsList;
+    Response response = await apiClient.getData('${AppConstants.getRegionCities}/$regionId');
+    if (response.statusCode == 200) {
+      regionsList = [];
+      response.body.forEach((nameAr) => regionsList?.add(RegionCitiesModel.fromJson(nameAr)));
+    }
+    return regionsList;
+  }
+
+  @override
+  Future getRegionsList() {
+    return _getRegionsList();
+  }
+
+  @override
+  Future getRegionCities(String? id) {
+    return _getRegionCities(id);
   }
 
 }

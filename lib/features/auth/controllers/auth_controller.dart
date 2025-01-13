@@ -2,12 +2,15 @@ import 'dart:async';
 import 'package:sixam_mart_delivery/api/api_client.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/models/delivery_man_body_model.dart';
 import 'package:sixam_mart_delivery/common/models/response_model.dart';
-import 'package:sixam_mart_delivery/features/auth/domain/models/vehicle_model.dart';
 import 'package:sixam_mart_delivery/helper/route_helper.dart';
 import 'package:sixam_mart_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/services/auth_service_interface.dart';
+
+import '../domain/models/car_type_model.dart';
+import '../domain/models/region_cities_model.dart';
+import '../domain/models/regions_model.dart';
 
 class AuthController extends GetxController implements GetxService {
   final AuthServiceInterface authServiceInterface;
@@ -29,21 +32,21 @@ class AuthController extends GetxController implements GetxService {
   
   List<XFile> _pickedIdentities = [];
   List<XFile> get pickedIdentities => _pickedIdentities;
+
+  // final List<String> _identityTypeList = ['passport', 'driving_license', 'nid'];
+  // List<String> get identityTypeList => _identityTypeList;
+  //
+  // int _identityTypeIndex = 0;
+  // int get identityTypeIndex => _identityTypeIndex;
   
-  final List<String> _identityTypeList = ['passport', 'driving_license', 'nid'];
-  List<String> get identityTypeList => _identityTypeList;
-  
-  int _identityTypeIndex = 0;
-  int get identityTypeIndex => _identityTypeIndex;
-  
-  final List<String?> _dmTypeList = ['freelancer', 'salary_based'];
+  final List<String?> _dmTypeList = ['مستقل', 'على اساس الراتب'];
   List<String?> get dmTypeList => _dmTypeList;
   
   int _dmTypeIndex = 0;
   int get dmTypeIndex => _dmTypeIndex;
   
-  List<VehicleModel>? _vehicles;
-  List<VehicleModel>? get vehicles => _vehicles;
+  List<CarTypeModel>? _vehicles;
+  List<CarTypeModel>? get vehicles => _vehicles;
   
   List<int?>? _vehicleIds;
   List<int?>? get vehicleIds => _vehicleIds;
@@ -78,6 +81,14 @@ class AuthController extends GetxController implements GetxService {
   bool _notificationLoading = false;
   bool get notificationLoading => _notificationLoading;
 
+  RxString birthDate = ''.obs;
+  RxString birthDateSend = ''.obs;
+
+  String? identityId;
+  String? regionId;
+  String? cityId;
+  String? carTypeId;
+
   Future<ResponseModel> login(String phone, String password) async {
     _isLoading = true;
     update();
@@ -109,12 +120,12 @@ class AuthController extends GetxController implements GetxService {
   }
 
   Future<void> getVehicleList() async {
-    List<VehicleModel>? vehicles = await authServiceInterface.getVehicleList();
+    List<CarTypeModel>? vehicles = await authServiceInterface.getVehicleList();
     if (vehicles != null) {
       _vehicles = [];
       _vehicleIds = [];
       _vehicles!.addAll(vehicles);
-      _vehicleIds!.addAll(authServiceInterface.vehicleIds(vehicles));
+      // _vehicleIds!.addAll(authServiceInterface.vehicleIds(vehicles));
     }
     update();
   }
@@ -122,6 +133,8 @@ class AuthController extends GetxController implements GetxService {
   void setVehicleIndex(int? index, bool notify) {
     _vehicleIndex = index;
     if(notify) {
+      vehicles![vehicleIndex!];
+      carTypeId = vehicles![vehicleIndex!].id.toString();
       update();
     }
   }
@@ -196,19 +209,19 @@ class AuthController extends GetxController implements GetxService {
     }
   }
 
-  void setIdentityTypeIndex(String? identityType, bool notify) {
-    int index0 = 0;
-    for(int index=0; index<_identityTypeList.length; index++) {
-      if(_identityTypeList[index] == identityType) {
-        index0 = index;
-        break;
-      }
-    }
-    _identityTypeIndex = index0;
-    if(notify) {
-      update();
-    }
-  }
+  // void setIdentityTypeIndex(String? identityType, bool notify) {
+  //   int index0 = 0;
+  //   for(int index=0; index<_identityTypeList.length; index++) {
+  //     if(_identityTypeList[index] == identityType) {
+  //       index0 = index;
+  //       break;
+  //     }
+  //   }
+  //   _identityTypeIndex = index0;
+  //   if(notify) {
+  //     update();
+  //   }
+  // }
 
   void pickDmImageForRegistration(bool isLogo, bool isRemove) async {
     if(isRemove) {
@@ -270,5 +283,82 @@ class AuthController extends GetxController implements GetxService {
       update();
     }
   }
-  
+
+  int? _selectedIdentityTypeIndex = 0;
+  int? get selectedIdentityTypeIndex => _selectedIdentityTypeIndex;
+
+  final List<String?> _UserIdentityTypesList = ['هوية وطنية', 'إقامة'] ;
+  List<String?> get UserIdentityTypesList => _UserIdentityTypesList;
+
+  Future<void> setIdentityIndex(int? index, {bool canUpdate = true}) async {
+    _selectedIdentityTypeIndex = index;
+    if(canUpdate){
+      UserIdentityTypesList[selectedIdentityTypeIndex!];
+      update();
+    }
+    if(index == 0){
+      identityId = 'NV25G1PuOnQ=';
+    }
+    else{
+      identityId = 'oIcaYzeDfQQ=';
+    }
+  }
+
+  /////Regions
+
+  final List<RegionsModel> _regionslist = [] ;
+  List<RegionsModel> get regionslist => _regionslist;
+
+  int? _selectedRegionsIndex = 0;
+  int? get selectedRegionsIndex => _selectedRegionsIndex;
+
+  Future<void> getRegionsList() async {
+    _selectedRegionsIndex = -1;
+    List<RegionsModel>? regions = await authServiceInterface.getRegionsList();
+    if (regions != null) {
+      // _regionslist = [] ;
+      _regionslist.addAll(regions);
+    }
+    update();
+  }
+
+  Future<void> setRegionIndex(int? index, {bool canUpdate = true}) async {
+    _selectedRegionsIndex = index;
+    if(canUpdate){
+      await getRegionCities(regionslist[selectedRegionsIndex!].id);
+      regionId = regionslist[selectedRegionsIndex!].id.toString();
+      update();
+    }
+  }
+
+  /////Cities
+
+  final List<RegionCitiesModel> _regionCitiesList = [];
+  List<RegionCitiesModel> get regionCitiesList => _regionCitiesList;
+
+  int? _selectedRegionCitiesIndex = 0;
+  int? get selectedRegionCitiesIndex => _selectedRegionCitiesIndex;
+
+  Future<void> getRegionCities(String? id) async {
+    List<RegionCitiesModel>? cities = await authServiceInterface.getRegionCities(id);
+    if (cities != null) {
+      // _regionCitiesList = [];
+      _regionCitiesList.addAll(cities);
+    }
+    update();
+  }
+
+  Future<void> setRegionCitiesIndex(int? index, {bool canUpdate = true}) async {
+    _selectedRegionCitiesIndex = index;
+    if(canUpdate){
+      regionCitiesList[selectedRegionCitiesIndex!];
+      cityId = regionCitiesList[selectedRegionCitiesIndex!].id.toString();
+      update();
+    }
+  }
+
+  void setBirthDate(DateTime date) {
+    birthDateSend.value = "${date.year}${date.month}${date.day}";
+  }
+
 }

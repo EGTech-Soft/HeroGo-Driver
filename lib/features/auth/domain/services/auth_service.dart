@@ -3,9 +3,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:sixam_mart_delivery/api/api_client.dart';
 import 'package:sixam_mart_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/models/delivery_man_body_model.dart';
+import 'package:sixam_mart_delivery/features/auth/domain/models/region_cities_model.dart';
+import 'package:sixam_mart_delivery/features/auth/domain/models/regions_model.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/models/vehicle_model.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:sixam_mart_delivery/features/auth/domain/services/auth_service_interface.dart';
+
+import '../models/car_type_model.dart';
 
 class AuthService implements AuthServiceInterface {
   final AuthRepositoryInterface authRepositoryInterface;
@@ -22,7 +26,7 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  Future<List<VehicleModel>?> getVehicleList() async {
+  Future<List<CarTypeModel>?> getVehicleList() async {
     return await authRepositoryInterface.getList();
   }
 
@@ -118,6 +122,16 @@ class AuthService implements AuthServiceInterface {
       });
     }
     return pickImage;
+  }
+
+  @override
+  Future<List<RegionsModel>?> getRegionsList() async {
+    return await authRepositoryInterface.getRegionsList();
+  }
+
+  @override
+  Future<List<RegionCitiesModel>?> getRegionCities(String? id) async {
+    return await authRepositoryInterface.getRegionCities(id);
   }
 
 }
