@@ -5,7 +5,7 @@ class AppConstants {
   static const String appName = 'طاير مان';
   static const double appVersion = 2.10; ///Flutter sdk 3.24.3
 
-  static const String baseUrl = 'https://tayar.visions-tech.net';
+  static const String baseUrl = 'https://mrtayer.com';
 
   static const String configUri = '/api/v1/config';
   static const String forgetPasswordUri = '/api/v1/auth/delivery-man/forgot-password';
