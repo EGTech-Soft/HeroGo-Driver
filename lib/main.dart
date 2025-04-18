@@ -1,17 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart';
-import 'package:sixam_mart_delivery/features/auth/controllers/auth_controller.dart';
-import 'package:sixam_mart_delivery/features/language/controllers/language_controller.dart';
-import 'package:sixam_mart_delivery/features/splash/controllers/splash_controller.dart';
-import 'package:sixam_mart_delivery/common/controllers/theme_controller.dart';
-import 'package:sixam_mart_delivery/features/notification/domain/models/notification_body_model.dart';
-import 'package:sixam_mart_delivery/helper/notification_helper.dart';
-import 'package:sixam_mart_delivery/helper/route_helper.dart';
-import 'package:sixam_mart_delivery/theme/dark_theme.dart';
-import 'package:sixam_mart_delivery/theme/light_theme.dart';
-import 'package:sixam_mart_delivery/util/app_constants.dart';
-import 'package:sixam_mart_delivery/util/messages.dart';
+import 'package:tayer_delivery/features/auth/controllers/auth_controller.dart';
+import 'package:tayer_delivery/features/language/controllers/language_controller.dart';
+import 'package:tayer_delivery/features/splash/controllers/splash_controller.dart';
+import 'package:tayer_delivery/common/controllers/theme_controller.dart';
+import 'package:tayer_delivery/features/notification/domain/models/notification_body_model.dart';
+import 'package:tayer_delivery/firebase_options.dart';
+import 'package:tayer_delivery/helper/notification_helper.dart';
+import 'package:tayer_delivery/helper/route_helper.dart';
+import 'package:tayer_delivery/theme/dark_theme.dart';
+import 'package:tayer_delivery/theme/light_theme.dart';
+import 'package:tayer_delivery/util/app_constants.dart';
+import 'package:tayer_delivery/util/messages.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -29,18 +30,10 @@ Future<void> main() async {
   setPathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
-  if(GetPlatform.isAndroid) {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: "AIzaSyDNRKozRGIBRZ9Qov1vw2ezXMSgUSRHpA8",
-        appId: "1:116334143611:android:3de185ee25d606eabddade",
-        messagingSenderId: "116334143611",
-        projectId: "tayar-man",
-      ),
-    );
-  }else {
-    await Firebase.initializeApp();
-  }
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   Map<String, Map<String, String>> languages = await di.init();
 

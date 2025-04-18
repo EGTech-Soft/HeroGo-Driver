@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
 import 'dart:async';
-import 'package:sixam_mart_delivery/common/models/response_model.dart';
-import 'package:sixam_mart_delivery/features/cash_in_hand/domain/models/wallet_payment_model.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_snackbar_widget.dart';
-import 'package:sixam_mart_delivery/features/cash_in_hand/domain/services/cash_in_hand_service_interface.dart';
-import 'package:sixam_mart_delivery/features/profile/controllers/profile_controller.dart';
+import 'package:tayer_delivery/common/models/response_model.dart';
+import 'package:tayer_delivery/features/cash_in_hand/domain/models/wallet_payment_model.dart';
+import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
+import 'package:tayer_delivery/features/cash_in_hand/domain/services/cash_in_hand_service_interface.dart';
+import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
 
 class CashInHandController extends GetxController implements GetxService {
   final CashInHandServiceInterface cashInHandServiceInterface;

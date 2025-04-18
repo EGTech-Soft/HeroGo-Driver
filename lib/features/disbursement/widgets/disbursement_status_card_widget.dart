@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart_delivery/helper/price_converter_helper.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/util/images.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
+import 'package:tayer_delivery/helper/price_converter_helper.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/images.dart';
+import 'package:tayer_delivery/util/styles.dart';
 import 'package:just_the_tooltip/just_the_tooltip.dart';
 
 class DisbursementStatusCardWidget extends StatelessWidget {

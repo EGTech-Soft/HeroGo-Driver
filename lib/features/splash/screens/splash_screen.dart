@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:sixam_mart_delivery/features/auth/controllers/auth_controller.dart';
-import 'package:sixam_mart_delivery/features/dashboard/screens/dashboard_screen.dart';
-import 'package:sixam_mart_delivery/features/profile/controllers/profile_controller.dart';
-import 'package:sixam_mart_delivery/features/splash/controllers/splash_controller.dart';
-import 'package:sixam_mart_delivery/features/notification/domain/models/notification_body_model.dart';
-import 'package:sixam_mart_delivery/helper/route_helper.dart';
-import 'package:sixam_mart_delivery/util/app_constants.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/util/images.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
+import 'package:tayer_delivery/features/auth/controllers/auth_controller.dart';
+import 'package:tayer_delivery/features/dashboard/screens/dashboard_screen.dart';
+import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
+import 'package:tayer_delivery/features/splash/controllers/splash_controller.dart';
+import 'package:tayer_delivery/features/notification/domain/models/notification_body_model.dart';
+import 'package:tayer_delivery/helper/route_helper.dart';
+import 'package:tayer_delivery/util/app_constants.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/images.dart';
+import 'package:tayer_delivery/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

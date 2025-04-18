@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/util/images.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/images.dart';
+import 'package:tayer_delivery/util/styles.dart';
 
 class FundPaymentDialogWidget extends StatelessWidget {
   const FundPaymentDialogWidget({super.key});

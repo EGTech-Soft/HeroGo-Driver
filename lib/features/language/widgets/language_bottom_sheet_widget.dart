@@ -1,10 +1,10 @@
-import 'package:sixam_mart_delivery/features/language/widgets/language_card_widget.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
+import 'package:tayer_delivery/features/language/widgets/language_card_widget.dart';
+import 'package:tayer_delivery/util/styles.dart';
 import 'package:flutter/material.dart';
-import 'package:sixam_mart_delivery/features/language/controllers/language_controller.dart';
-import 'package:sixam_mart_delivery/util/app_constants.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_button_widget.dart';
+import 'package:tayer_delivery/features/language/controllers/language_controller.dart';
+import 'package:tayer_delivery/util/app_constants.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/common/widgets/custom_button_widget.dart';
 import 'package:get/get.dart';
 
 class LanguageBottomSheetWidget extends StatefulWidget {

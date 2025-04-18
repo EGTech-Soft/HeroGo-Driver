@@ -1,9 +1,9 @@
-import 'package:sixam_mart_delivery/features/splash/controllers/splash_controller.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/util/images.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_button_widget.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_snackbar_widget.dart';
+import 'package:tayer_delivery/features/splash/controllers/splash_controller.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/images.dart';
+import 'package:tayer_delivery/util/styles.dart';
+import 'package:tayer_delivery/common/widgets/custom_button_widget.dart';
+import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher_string.dart';

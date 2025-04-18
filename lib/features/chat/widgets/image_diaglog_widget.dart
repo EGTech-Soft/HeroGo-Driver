@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_image_widget.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/common/widgets/custom_image_widget.dart';
 
 class ImageDialogWidget extends StatelessWidget {
   final String imageUrl;

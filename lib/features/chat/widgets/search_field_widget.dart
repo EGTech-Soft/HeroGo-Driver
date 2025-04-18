@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/styles.dart';
 
 class SearchFieldWidget extends StatefulWidget {
   final TextEditingController controller;

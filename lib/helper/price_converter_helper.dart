@@ -1,4 +1,4 @@
-import 'package:sixam_mart_delivery/features/splash/controllers/splash_controller.dart';
+import 'package:tayer_delivery/features/splash/controllers/splash_controller.dart';
 import 'package:get/get.dart';
 
 class PriceConverterHelper {

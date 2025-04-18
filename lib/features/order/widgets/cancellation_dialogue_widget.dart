@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart_delivery/features/order/controllers/order_controller.dart';
-import 'package:sixam_mart_delivery/features/order/domain/models/order_model.dart';
-import 'package:sixam_mart_delivery/features/profile/controllers/profile_controller.dart';
-import 'package:sixam_mart_delivery/util/app_constants.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
-import 'package:sixam_mart_delivery/util/styles.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_button_widget.dart';
-import 'package:sixam_mart_delivery/common/widgets/custom_snackbar_widget.dart';
+import 'package:tayer_delivery/features/order/controllers/order_controller.dart';
+import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
+import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
+import 'package:tayer_delivery/util/app_constants.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/styles.dart';
+import 'package:tayer_delivery/common/widgets/custom_button_widget.dart';
+import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
 
 class CancellationDialogueWidget extends StatelessWidget {
   final int? orderId;

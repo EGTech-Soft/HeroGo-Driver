@@ -1,5 +1,5 @@
-import 'package:sixam_mart_delivery/common/models/response_model.dart';
-import 'package:sixam_mart_delivery/features/profile/domain/models/profile_model.dart';
+import 'package:tayer_delivery/common/models/response_model.dart';
+import 'package:tayer_delivery/features/profile/domain/models/profile_model.dart';
 
 abstract class ForgotPasswordServiceInterface {
   Future<ResponseModel> changePassword(ProfileModel userInfoModel, String password);

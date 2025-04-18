@@ -1,5 +1,5 @@
-import 'package:sixam_mart_delivery/features/language/domain/models/language_model.dart';
-import 'package:sixam_mart_delivery/util/images.dart';
+import 'package:tayer_delivery/features/language/domain/models/language_model.dart';
+import 'package:tayer_delivery/util/images.dart';
 
 class AppConstants {
   static const String appName = 'طاير مان';
@@ -59,19 +59,19 @@ class AppConstants {
   static const String searchConversationListUri = '/api/v1/delivery-man/message/search-list';
 
   /// Shared Key
-  static const String theme = 'sixam_mart_delivery_theme';
-  static const String token = 'sixam_mart_delivery_token';
-  static const String countryCode = 'sixam_mart_delivery_country_code';
-  static const String languageCode = 'sixam_mart_delivery_language_code';
+  static const String theme = 'tayer_delivery_theme';
+  static const String token = 'tayer_delivery_token';
+  static const String countryCode = 'tayer_delivery_country_code';
+  static const String languageCode = 'tayer_delivery_language_code';
   static const String cacheCountryCode = 'cache_country_code';
   static const String cacheLanguageCode = 'cache_language_code';
-  static const String userPassword = 'sixam_mart_delivery_user_password';
-  static const String userAddress = 'sixam_mart_delivery_user_address';
-  static const String userNumber = 'sixam_mart_delivery_user_number';
-  static const String userCountryCode = 'sixam_mart_delivery_user_country_code';
-  static const String notification = 'sixam_mart_delivery_notification';
-  static const String notificationCount = 'sixam_mart_delivery_notification_count';
-  static const String ignoreList = 'sixam_mart_delivery_ignore_list';
+  static const String userPassword = 'tayer_delivery_user_password';
+  static const String userAddress = 'tayer_delivery_user_address';
+  static const String userNumber = 'tayer_delivery_user_number';
+  static const String userCountryCode = 'tayer_delivery_user_country_code';
+  static const String notification = 'tayer_delivery_notification';
+  static const String notificationCount = 'tayer_delivery_notification_count';
+  static const String ignoreList = 'tayer_delivery_ignore_list';
   static const String topic = 'all_zone_delivery_man';
   static const String zoneTopic = 'zone_topic';
   static const String localizationKey = 'X-localization';

@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sixam_mart_delivery/api/api_client.dart';
-import 'package:sixam_mart_delivery/features/splash/domain/repositories/splash_repository_interface.dart';
-import 'package:sixam_mart_delivery/util/app_constants.dart';
+import 'package:tayer_delivery/api/api_client.dart';
+import 'package:tayer_delivery/features/splash/domain/repositories/splash_repository_interface.dart';
+import 'package:tayer_delivery/util/app_constants.dart';
 
 class SplashRepository implements SplashRepositoryInterface {
   final ApiClient apiClient;

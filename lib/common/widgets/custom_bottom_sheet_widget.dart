@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:sixam_mart_delivery/util/dimensions.dart';
+import 'package:tayer_delivery/util/dimensions.dart';
 
 void showCustomBottomSheet({required Widget child, double? maxHeight}) {
   showModalBottomSheet(
