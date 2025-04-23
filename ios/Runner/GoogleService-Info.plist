@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyAiA_aRNEOM1aYJjYrdHfJ9-RWgQ54UPlk</string>
+	<string>AIzaSyDZ_GkVMC-uyrrzjv-whiI3ytKcoBYgRpo</string>
 	<key>GCM_SENDER_ID</key>
 	<string>269151833269</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>onmrhost.mrtayer.delivery</string>
+	<string>com.onmrhost.mrtayer.delivery</string>
 	<key>PROJECT_ID</key>
 	<string>mrtayer-dcf3c</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:269151833269:ios:f3b11e7469a98c8e5bc2fc</string>
+	<string>1:269151833269:ios:1a68d33933fc935a5bc2fc</string>
 </dict>
 </plist>

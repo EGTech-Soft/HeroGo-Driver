@@ -3,14 +3,14 @@ import Flutter
 import GoogleMaps
 import Firebase
 
-@UIApplicationMain
+@main
 @objc class AppDelegate: FlutterAppDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     FirebaseApp.configure()
-    GMSServices.provideAPIKey("AIzaSyAiA_aRNEOM1aYJjYrdHfJ9-RWgQ54UPlk")
+    GMSServices.provideAPIKey("AIzaSyDZ_GkVMC-uyrrzjv-whiI3ytKcoBYgRpo")
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

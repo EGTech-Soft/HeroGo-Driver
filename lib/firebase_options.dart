@@ -58,11 +58,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAiA_aRNEOM1aYJjYrdHfJ9-RWgQ54UPlk',
-    appId: '1:269151833269:ios:f3b11e7469a98c8e5bc2fc',
+    apiKey: 'AIzaSyDZ_GkVMC-uyrrzjv-whiI3ytKcoBYgRpo',
+    appId: '1:269151833269:ios:1a68d33933fc935a5bc2fc',
     messagingSenderId: '269151833269',
     projectId: 'mrtayer-dcf3c',
     storageBucket: 'mrtayer-dcf3c.firebasestorage.app',
-    iosBundleId: 'onmrhost.mrtayer.delivery',
+    iosBundleId: 'com.onmrhost.mrtayer.delivery',
   );
+
 }
