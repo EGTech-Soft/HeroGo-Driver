@@ -492,7 +492,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                         Row(children: [
                           ///Regions
                           Expanded(child:
-                          authController.regions.isNotEmpty ? Container(
+                          Container(
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                                 color: Theme.of(context).cardColor,
@@ -518,12 +518,12 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                               items: regions,
                               child: const Text('أختر المنطقة'),
                             ),
-                          ) : const Center(child: CircularProgressIndicator())),
+                          )),
 
                           const SizedBox(width: Dimensions.paddingSizeLarge),
                           ///City
                           Expanded(child:
-                          authController.cities.isNotEmpty ? Container(
+                          Container(
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                                 color: Theme.of(context).cardColor,
@@ -549,7 +549,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                               items: cities,
                               child: const Text('أختر المدينة'),
                             ),
-                          ) : const Center(child: CircularProgressIndicator())),
+                          )),
                         ]),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
