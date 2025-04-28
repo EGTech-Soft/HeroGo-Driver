@@ -61,13 +61,12 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     Get.find<AuthController>().pickDmImageForRegistration(false, true);
     Get.find<AuthController>().dmStatusChange(0.4, isUpdate: false);
     Get.find<AuthController>().validPassCheck('', isUpdate: false);
-    // Get.find<AuthController>().setIdentityTypeIndex(Get.find<AuthController>().identityTypeList[0], false);
     Get.find<AuthController>().setDMTypeIndex(0, false);
     Get.find<AddressController>().getZoneList();
     Get.find<AuthController>().getVehicleList();
+    Get.find<AuthController>().requestRegions();
   }
 
-  String? regionId;
 
   @override
   Widget build(BuildContext context) {
@@ -98,12 +97,10 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
               List<DropdownItem<int>> zoneList = [];
               List<DropdownItem<int>> vehicleList = [];
               List<DropdownItem<int>> dmTypeList = [];
-              // List<DropdownItem<int>> identityTypeList = [];
 
-              List<DropdownItem<int>> regionslist = [];
+              List<DropdownItem<int>> regions = [];
               List<DropdownItem<int>> userIdentityTypelist = [];
-              List<DropdownItem<int>> regionCitiesList = [];
-              // List<DropdownItem<int>> carTypeList = [];
+              List<DropdownItem<int>> cities = [];
 
               for(int index=0; index<authController.dmTypeList.length; index++) {
                 dmTypeList.add(DropdownItem<int>(value: index, child: SizedBox(
@@ -113,28 +110,20 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                   ),
                 )));
               }
-              // for(int index=0; index<authController.identityTypeList.length; index++) {
-              //   identityTypeList.add(DropdownItem<int>(value: index, child: SizedBox(
-              //     child: Padding(
-              //       padding: const EdgeInsets.all(8.0),
-              //       child: Text(authController.identityTypeList[index].tr),
-              //     ),
-              //   )));
-              // }
 
-              for(int index=0; index<authController.regionslist.length; index++) {
-                regionslist.add(DropdownItem<int>(value: index, child: SizedBox(
+              for(int index=0; index<authController.regions.length; index++) {
+                regions.add(DropdownItem<int>(value: index, child: SizedBox(
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Text('${authController.regionslist[index].nameAr}'),
+                    child: Text('${authController.regions[index].nameAr}'),
                   ),
                 )));
               }
-              for (int index = 0; index < authController.regionCitiesList.length; index++) {
-                regionCitiesList.add(DropdownItem<int>(value: index, child: SizedBox(
+              for (int index = 0; index < authController.cities.length; index++) {
+                cities.add(DropdownItem<int>(value: index, child: SizedBox(
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Text('${authController.regionCitiesList[index].nameAr}'),
+                    child: Text('${authController.cities[index].nameAr}'),
                   ),
                 )));
               }
@@ -503,7 +492,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                         Row(children: [
                           ///Regions
                           Expanded(child:
-                          authController.getRegionsList() != null ? Container(
+                          authController.regions.isNotEmpty ? Container(
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                                 color: Theme.of(context).cardColor,
@@ -511,8 +500,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                             ),
                             child: CustomDropdown<int>(
                               onChange: (int? value, int index) {
-                                authController.setRegionIndex(value);
-                                regionId = authController.regionslist[index].id;
+                                authController.onRegionSelect(index);
                               },
                               dropdownButtonStyle: DropdownButtonStyle(
                                 height: 45,
@@ -527,7 +515,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
                               ),
-                              items: regionslist,
+                              items: regions,
                               child: const Text('أختر المنطقة'),
                             ),
                           ) : const Center(child: CircularProgressIndicator())),
@@ -535,7 +523,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                           const SizedBox(width: Dimensions.paddingSizeLarge),
                           ///City
                           Expanded(child:
-                          authController.getRegionCities(regionId) != null ? Container(
+                          authController.cities.isNotEmpty ? Container(
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                                 color: Theme.of(context).cardColor,
@@ -543,7 +531,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                             ),
                             child: CustomDropdown<int>(
                               onChange: (int? value, int index) {
-                                // authController.setRegionCitiesIndex(value);
+                                authController.onCitySelect(index);
                               },
                               dropdownButtonStyle: DropdownButtonStyle(
                                 height: 45,
@@ -558,7 +546,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
                               ),
-                              items: regionCitiesList,
+                              items: cities,
                               child: const Text('أختر المدينة'),
                             ),
                           ) : const Center(child: CircularProgressIndicator())),
@@ -812,7 +800,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
           password: password,
           phone: numberWithCountryCode,
           email: email,
-        // identityNumber: '0' /*identityNumber.toString()*/, identityType: '0',  //authController.identityTypeList[authController.identityTypeIndex]
           earning: '0',
           zoneId: addressController.zoneList![addressController.selectedZoneIndex!].id.toString(),  //authController.dmTypeIndex == 0 ? '1' :
           vehicleId: authController.vehicles![authController.vehicleIndex! - 1].id.toString(),

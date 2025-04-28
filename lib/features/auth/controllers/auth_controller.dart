@@ -32,12 +32,6 @@ class AuthController extends GetxController implements GetxService {
   
   List<XFile> _pickedIdentities = [];
   List<XFile> get pickedIdentities => _pickedIdentities;
-
-  // final List<String> _identityTypeList = ['passport', 'driving_license', 'nid'];
-  // List<String> get identityTypeList => _identityTypeList;
-  //
-  // int _identityTypeIndex = 0;
-  // int get identityTypeIndex => _identityTypeIndex;
   
   final List<String?> _dmTypeList = ['مستقل', 'على اساس الراتب'];
   List<String?> get dmTypeList => _dmTypeList;
@@ -306,55 +300,34 @@ class AuthController extends GetxController implements GetxService {
 
   /////Regions
 
-  final List<RegionsModel> _regionslist = [] ;
-  List<RegionsModel> get regionslist => _regionslist;
+  final List<RegionsModel> regions = [] ;
+  int? selectedRegionIndex = -1;
 
-  int? _selectedRegionsIndex = 0;
-  int? get selectedRegionsIndex => _selectedRegionsIndex;
-
-  Future<void> getRegionsList() async {
-    _selectedRegionsIndex = -1;
+  Future<void> requestRegions() async {
     List<RegionsModel>? regions = await authServiceInterface.getRegionsList();
     if (regions != null) {
-      // _regionslist = [] ;
-      _regionslist.addAll(regions);
+      this.regions.addAll(regions);
     }
     update();
   }
-
-  Future<void> setRegionIndex(int? index, {bool canUpdate = true}) async {
-    _selectedRegionsIndex = index;
-    if(canUpdate){
-      await getRegionCities(regionslist[selectedRegionsIndex!].id);
-      regionId = regionslist[selectedRegionsIndex!].id.toString();
-      update();
-    }
+  Future<void> onRegionSelect(int index) async {
+    regionId = regions[index].id;
+    cityId = null;
+    await requestCities(regionId);
   }
 
-  /////Cities
+  final List<RegionCitiesModel> cities = [];
 
-  final List<RegionCitiesModel> _regionCitiesList = [];
-  List<RegionCitiesModel> get regionCitiesList => _regionCitiesList;
-
-  int? _selectedRegionCitiesIndex = 0;
-  int? get selectedRegionCitiesIndex => _selectedRegionCitiesIndex;
-
-  Future<void> getRegionCities(String? id) async {
+  Future<void> requestCities(String? id) async {
     List<RegionCitiesModel>? cities = await authServiceInterface.getRegionCities(id);
     if (cities != null) {
-      // _regionCitiesList = [];
-      _regionCitiesList.addAll(cities);
+      this.cities.addAll(cities);
     }
     update();
   }
 
-  Future<void> setRegionCitiesIndex(int? index, {bool canUpdate = true}) async {
-    _selectedRegionCitiesIndex = index;
-    if(canUpdate){
-      regionCitiesList[selectedRegionCitiesIndex!];
-      cityId = regionCitiesList[selectedRegionCitiesIndex!].id.toString();
-      update();
-    }
+  Future<void> onCitySelect(int index) async {
+    cityId = cities[index].id;
   }
 
   void setBirthDate(DateTime date) {
