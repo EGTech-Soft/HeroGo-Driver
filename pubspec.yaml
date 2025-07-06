@@ -1,7 +1,7 @@
 name: tayer_delivery
 description: A new Flutter application.
 publish_to: 'none'
-version: 2.0.0+2
+version: 3.0.0+3
 
 environment:
   sdk: ^3.6.1
@@ -14,9 +14,9 @@ dependencies:
   get: ^4.6.6
   shared_preferences: ^2.3.2
   connectivity_plus: ^6.0.5
-  firebase_core: ^3.13.0
-  firebase_messaging: ^15.2.5
-  firebase_auth: ^5.5.2
+  firebase_core: ^3.15.1
+  firebase_messaging: ^15.2.9
+  firebase_auth: ^5.6.2
   flutter_local_notifications: ^19.1.0
   path_provider: ^2.1.4
   url_strategy: ^0.3.0

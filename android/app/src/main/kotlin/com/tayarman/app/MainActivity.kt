@@ -1,6 +1,5 @@
 package com.tayarman.app
 
-import android.content.Intent
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -16,23 +15,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         val binaryMessenger = flutterEngine.dartExecutor.binaryMessenger
-
-        MethodChannel(binaryMessenger, "com.tayer/background_service").apply {
-            setMethodCallHandler { method, result ->
-                if (method.method == "startService") {
-                    val callbackRawHandle = method.arguments as Long
-                    BackgroundService.startService(this@MainActivity, callbackRawHandle)
-                    result.success(null)
-                }else if (method.method == "stopService") {
-                    Intent(context, BackgroundService::class.java).apply {
-                        stopService(this)
-                    }
-                } else {
-                    result.notImplemented()
-                }
-            }
-        }
-
 
         MethodChannel(binaryMessenger, "com.tayer/app_retain").apply {
             setMethodCallHandler { method, result ->
