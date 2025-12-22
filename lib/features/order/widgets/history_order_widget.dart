@@ -77,6 +77,12 @@ class HistoryOrderWidget extends StatelessWidget {
               ),
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
+              Text(
+                '${'from'.tr}: ${orderModel.areaName ?? 'no_address_data_found'.tr} - ${'to'.tr}: ${orderModel.receiverAreaName ?? ''}',
+                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+
               Row(children: [
                 const Icon(Icons.access_time, size: 15),
                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),

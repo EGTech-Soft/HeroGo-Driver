@@ -79,8 +79,8 @@ class DeliveryManBodyModel {
     data['identityTypeId'] = identityTypeId!;
     data['idNumber'] = idNumber!;
     data['dateOfBirth'] = dateOfBirth!;
-    data['regionId'] = regionId!;
-    data['cityId'] = cityId!;
+   data['regionId'] = regionId!;
+ data['cityId'] = cityId!;
     data['carTypeId'] = carTypeId!;
     data['carNumber'] = carNumber!;
     data['vehicleSequenceNumber'] = vehicleSequenceNumber!;

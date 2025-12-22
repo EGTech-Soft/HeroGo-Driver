@@ -20,8 +20,9 @@ class InfoCardWidget extends StatelessWidget {
   final Function? messageOnTap;
   final OrderModel order;
   final bool isChatAllow;
+  final int? customerDeliveredOrdersCount;
   const InfoCardWidget({super.key, required this.title, required this.image, required this.name, required this.address, required this.phone,
-    required this.latitude, required this.longitude, required this.showButton, this.messageOnTap, this.isStore = false, required this.order, required this.isChatAllow});
+    required this.latitude, required this.longitude, required this.showButton, this.messageOnTap, this.isStore = false, required this.order, required this.isChatAllow, this.customerDeliveredOrdersCount});
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +50,11 @@ class InfoCardWidget extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
             Text(name!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            (isStore && customerDeliveredOrdersCount != null) ? Text(
+              '${'previous_orders'.tr}: $customerDeliveredOrdersCount',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+            ) : const SizedBox(),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
             Text(

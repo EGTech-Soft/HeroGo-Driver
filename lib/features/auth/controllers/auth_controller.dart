@@ -119,7 +119,9 @@ class AuthController extends GetxController implements GetxService {
       _vehicles = [];
       _vehicleIds = [];
       _vehicles!.addAll(vehicles);
-      // _vehicleIds!.addAll(authServiceInterface.vehicleIds(vehicles));
+      for(var vehicle in vehicles) {
+        _vehicleIds!.add(vehicle.id);
+      }
     }
     update();
   }
@@ -253,26 +255,26 @@ class AuthController extends GetxController implements GetxService {
 
   void validPassCheck(String pass, {bool isUpdate = true}){
     _lengthCheck = false;
-    _numberCheck = false;
-    _uppercaseCheck = false;
-    _lowercaseCheck = false;
-    _spatialCheck = false;
+    // _numberCheck = false;
+    // _uppercaseCheck = false;
+    // _lowercaseCheck = false;
+    // _spatialCheck = false;
 
     if(pass.length > 7){
       _lengthCheck = true;
     }
-    if(pass.contains(RegExp(r'[a-z]'))){
-      _lowercaseCheck = true;
-    }
-    if(pass.contains(RegExp(r'[A-Z]'))){
-      _uppercaseCheck = true;
-    }
-    if(pass.contains(RegExp(r'[ .!@#$&*~^%]'))){
-      _spatialCheck = true;
-    }
-    if(pass.contains(RegExp(r'[\d+]'))){
-      _numberCheck = true;
-    }
+    // if(pass.contains(RegExp(r'[a-z]'))){
+    //   _lowercaseCheck = true;
+    // }
+    // if(pass.contains(RegExp(r'[A-Z]'))){
+    //   _uppercaseCheck = true;
+    // }
+    // if(pass.contains(RegExp(r'[ .!@#$&*~^%]'))){
+    //   _spatialCheck = true;
+    // }
+    // if(pass.contains(RegExp(r'[\d+]'))){
+    //   _numberCheck = true;
+    // }
     if(isUpdate) {
       update();
     }

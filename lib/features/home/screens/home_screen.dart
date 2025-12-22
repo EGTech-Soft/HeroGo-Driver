@@ -1,4 +1,4 @@
-import 'package:disable_battery_optimization/disable_battery_optimization.dart';
+// import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:tayer_delivery/features/notification/controllers/notification_controller.dart';
 import 'package:tayer_delivery/features/order/controllers/order_controller.dart';
@@ -33,10 +33,10 @@ class HomeScreen extends StatelessWidget {
     await Get.find<ProfileController>().getProfile();
     await Get.find<OrderController>().getCurrentOrders();
     await Get.find<NotificationController>().getNotificationList();
-    bool isBatteryOptimizationDisabled = GetPlatform.isAndroid ? (await DisableBatteryOptimization.isBatteryOptimizationDisabled)! : true;
-    if(!isBatteryOptimizationDisabled && GetPlatform.isAndroid) {
-      DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
-    }
+    // bool isBatteryOptimizationDisabled = GetPlatform.isAndroid ? (await DisableBatteryOptimization.isBatteryOptimizationDisabled)! : true;
+    // if(!isBatteryOptimizationDisabled && GetPlatform.isAndroid) {
+    //   DisableBatteryOptimization.showDisableBatteryOptimizationSettings();
+    // }
   }
 
   @override
@@ -91,25 +91,26 @@ class HomeScreen extends StatelessWidget {
                       ));
                     }else {
                       LocationPermission permission = await Geolocator.checkPermission();
-                      if(permission == LocationPermission.denied || permission == LocationPermission.deniedForever
-                          || (GetPlatform.isIOS ? false : permission == LocationPermission.whileInUse)) {
-                        if(GetPlatform.isAndroid) {
-                          Get.dialog(ConfirmationDialogWidget(
-                            icon: Images.locationPermission,
-                            iconSize: 200,
-                            hasCancel: false,
-                            description: 'this_app_collects_location_data'.tr,
-                            onYesPressed: () {
-                              Get.back();
-                              _checkPermission(() => profileController.updateActiveStatus());
-                            },
-                          ), barrierDismissible: false);
-                        }else {
-                          _checkPermission(() => profileController.updateActiveStatus());
-                        }
-                      }else {
-                        profileController.updateActiveStatus();
-                      }
+                       _checkPermission(() => profileController.updateActiveStatus());
+                      // if(permission == LocationPermission.denied || permission == LocationPermission.deniedForever
+                      //     || (GetPlatform.isIOS ? false : permission == LocationPermission.whileInUse)) {
+                      //   if(GetPlatform.isAndroid) {
+                      //     Get.dialog(ConfirmationDialogWidget(
+                      //       icon: Images.locationPermission,
+                      //       iconSize: 200,
+                      //       hasCancel: false,
+                      //       description: 'this_app_collects_location_data'.tr,
+                      //       onYesPressed: () {
+                      //         Get.back();
+                      //         _checkPermission(() => profileController.updateActiveStatus());
+                      //       },
+                      //     ), barrierDismissible: false);
+                      //   }else {
+                      //     _checkPermission(() => profileController.updateActiveStatus());
+                      //   }
+                      // }else {
+                      //   profileController.updateActiveStatus();
+                      // }
                     }
                   }
                 },

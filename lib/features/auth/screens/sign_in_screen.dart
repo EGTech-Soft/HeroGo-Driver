@@ -67,7 +67,7 @@ class SignInScreen extends StatelessWidget {
                         onCountryChanged: (CountryCode countryCode) {
                           countryDialCode = countryCode.dialCode;
                         },
-                        countryDialCode: '+966',
+                        countryDialCode: '+20',
                         // countryDialCode: countryDialCode != null ? CountryCode.fromCountryCode(Get.find<SplashController>().configModel!.country!).code
                         //     : Get.find<LocalizationController>().locale.countryCode,
                       ),
@@ -127,7 +127,7 @@ class SignInScreen extends StatelessWidget {
                     },
                     child: RichText(text: TextSpan(children: [
                       TextSpan(text: '${'join_as_a'.tr} ', style: robotoRegular.copyWith(color: Theme.of(context).disabledColor)),
-                      TextSpan(text: 'Tayer'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
+                      TextSpan(text: 'asdelivery'.tr, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
                     ])),
                   ) : const SizedBox(),
 

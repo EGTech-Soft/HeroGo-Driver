@@ -22,7 +22,7 @@ class CustomButtonWidget extends StatelessWidget {
 
     final ButtonStyle flatButtonStyle = TextButton.styleFrom(
       backgroundColor: onPressed == null ? Theme.of(context).disabledColor : transparent
-        ? Colors.transparent : backgroundColor ?? Colors.red,
+        ? Colors.transparent : backgroundColor ?? const Color(0xFFA0C040),
       minimumSize: Size(width != null ? width! : 1170, height != null ? height! : 50),
       padding: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),

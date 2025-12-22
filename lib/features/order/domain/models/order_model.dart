@@ -30,7 +30,6 @@ class PaginatedOrderModel {
     }
     return data;
   }
-
 }
 
 class OrderModel {
@@ -62,7 +61,7 @@ class OrderModel {
   int? detailsCount;
   String? orderNote;
   bool? prescriptionOrder;
-  List<String?>? orderAttachmentFullUrl;
+  List<String>? orderAttachmentFullUrl;
   String? chargePayer;
   String? moduleType;
   DeliveryAddress? deliveryAddress;
@@ -85,6 +84,11 @@ class OrderModel {
   double? referrerBonusAmount;
   String? storeBusinessModel;
   int? storeChatPermission;
+  String? areaName;
+  String? receiverAreaName;
+  String? productType;
+  String? productPrice;
+  int? customerDeliveredOrdersCount;
 
   OrderModel({
     this.id,
@@ -138,6 +142,11 @@ class OrderModel {
     this.referrerBonusAmount,
     this.storeBusinessModel,
     this.storeChatPermission,
+    this.areaName,
+    this.receiverAreaName,
+    this.productType,
+    this.productPrice,
+    this.customerDeliveredOrdersCount,
   });
 
   OrderModel.fromJson(Map<String, dynamic> json) {
@@ -171,33 +180,30 @@ class OrderModel {
     chargePayer = json['charge_payer'];
     moduleType = json['module_type'];
     prescriptionOrder = json['prescription_order'];
-    // if (json['order_attachment_full_url'] != null) {
-    //   if(json['order_attachment_full_url'].toString().startsWith('["')){
-    //     orderAttachmentFullUrl = [];
-    //     jsonDecode(json['order_attachment_full_url']).forEach((v) {
-    //       orderAttachmentFullUrl!.add(v);
-    //     });
-    //   }else{
-    //     orderAttachmentFullUrl = [];
-    //     orderAttachmentFullUrl!.add(json['order_attachment_full_url']);
-    //   }
-    // }
 
+    // Fixed: order_attachment_full_url parsing with null checks
     if(json['order_attachment_full_url'] != null){
       if(json['order_attachment_full_url'].toString().startsWith('[')){
         orderAttachmentFullUrl = [];
         if(json['order_attachment_full_url'] is String) {
           jsonDecode(json['order_attachment_full_url']).forEach((v) {
-            orderAttachmentFullUrl!.add(v);
+            if(v != null && v.toString().isNotEmpty) {
+              orderAttachmentFullUrl!.add(v.toString());
+            }
           });
         }else{
           json['order_attachment_full_url'].forEach((v) {
-            orderAttachmentFullUrl!.add(v);
+            if(v != null && v.toString().isNotEmpty) {
+              orderAttachmentFullUrl!.add(v.toString());
+            }
           });
         }
       }else{
         orderAttachmentFullUrl = [];
-        orderAttachmentFullUrl!.add(json['order_attachment_full_url'].toString());
+        String value = json['order_attachment_full_url'].toString();
+        if(value.isNotEmpty && value != 'null') {
+          orderAttachmentFullUrl!.add(value);
+        }
       }
     }
 
@@ -209,25 +215,34 @@ class OrderModel {
     cutlery = json['cutlery'];
     unavailableItemNote = json['unavailable_item_note'];
     deliveryInstruction = json['delivery_instruction'];
+
+    
+    // Fixed: order_proof_full_url parsing with null checks
     if(json['order_proof_full_url'] != null){
       if(json['order_proof_full_url'].toString().startsWith('[')){
         orderProofFullUrl = [];
         if(json['order_proof_full_url'] is String) {
           jsonDecode(json['order_proof_full_url']).forEach((v) {
-            orderProofFullUrl!.add(v);
+            if(v != null && v.toString().isNotEmpty) {
+              orderProofFullUrl!.add(v.toString());
+            }
           });
         }else{
           json['order_proof_full_url'].forEach((v) {
-            orderProofFullUrl!.add(v);
+            if(v != null && v.toString().isNotEmpty) {
+              orderProofFullUrl!.add(v.toString());
+            }
           });
         }
       }else{
         orderProofFullUrl = [];
-        if(json['order_proof_full_url'] != '') {
-          orderProofFullUrl!.add(json['order_proof_full_url'].toString());
+        String value = json['order_proof_full_url'].toString();
+        if(value.isNotEmpty && value != 'null') {
+          orderProofFullUrl!.add(value);
         }
       }
     }
+    
     if (json['payments'] != null) {
       payments = <Payments>[];
       json['payments'].forEach((v) {
@@ -244,6 +259,13 @@ class OrderModel {
     referrerBonusAmount = json['ref_bonus_amount']?.toDouble();
     storeBusinessModel = json['store_business_model'];
     storeChatPermission = json['chat_permission'];
+    areaName = json['area_name'];
+    receiverAreaName = json['receiver_details'] != null
+        ? json['receiver_details']['area_name'] as String?
+        : null;
+    productType = json['product_type'];
+    productPrice = json['product_price'];
+    customerDeliveredOrdersCount = json['customer_delivered_orders_count'];
   }
 
   Map<String, dynamic> toJson() {
@@ -308,6 +330,10 @@ class OrderModel {
     data['ref_bonus_amount'] = referrerBonusAmount;
     data['store_business_model'] = storeBusinessModel;
     data['chat_permission'] = storeChatPermission;
+    data['area_name'] = areaName;
+    data['product_type'] = productType;
+    data['product_price'] = productPrice;
+    data['customer_delivered_orders_count'] = customerDeliveredOrdersCount;
     return data;
   }
 }
@@ -327,6 +353,7 @@ class DeliveryAddress {
   String? streetNumber;
   String? house;
   String? floor;
+  String? areaName;
 
   DeliveryAddress({
     this.id,
@@ -343,6 +370,7 @@ class DeliveryAddress {
     this.streetNumber,
     this.house,
     this.floor,
+    this.areaName,
   });
 
   DeliveryAddress.fromJson(Map<String, dynamic> json) {
@@ -360,6 +388,7 @@ class DeliveryAddress {
     streetNumber = json['road'];
     house = json['house'];
     floor = json['floor'];
+    areaName = json['area_name'];
   }
 
   Map<String, dynamic> toJson() {
@@ -378,6 +407,7 @@ class DeliveryAddress {
     data['road'] = streetNumber;
     data['house'] = house;
     data['floor'] = floor;
+    data['area_name'] = areaName;
     return data;
   }
 }
@@ -392,6 +422,7 @@ class Customer {
   String? createdAt;
   String? updatedAt;
   String? cmFirebaseToken;
+  
   Customer({
     this.id,
     this.fName,

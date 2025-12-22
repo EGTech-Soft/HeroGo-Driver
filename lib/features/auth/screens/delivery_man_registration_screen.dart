@@ -62,9 +62,9 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     Get.find<AuthController>().dmStatusChange(0.4, isUpdate: false);
     Get.find<AuthController>().validPassCheck('', isUpdate: false);
     Get.find<AuthController>().setDMTypeIndex(0, false);
-    Get.find<AddressController>().getZoneList();
-    Get.find<AuthController>().getVehicleList();
-    Get.find<AuthController>().requestRegions();
+   Get.find<AddressController>().getZoneList();
+   Get.find<AuthController>().getVehicleList();
+   // Get.find<AuthController>().requestRegions();
   }
 
 
@@ -283,7 +283,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                           onCountryChanged: (CountryCode countryCode) {
                             _countryDialCode = countryCode.dialCode;
                           },
-                          countryDialCode: '+966',
+                          countryDialCode: '+20',
                           // countryDialCode: _countryDialCode ?? Get.find<LocalizationController>().locale.countryCode,
                         ),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
@@ -332,34 +332,34 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 
                         Row(children: [
 //second page
-                          Expanded(child: Container(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                color: Theme.of(context).cardColor,
-                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
-                            ),
-                            child: CustomDropdown<int>(
-                              onChange: (int? value, int index) {
-                                authController.setDMTypeIndex(index, true);
-                              },
-                              dropdownButtonStyle: DropdownButtonStyle(
-                                height: 45,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: Dimensions.paddingSizeExtraSmall,
-                                  horizontal: Dimensions.paddingSizeExtraSmall,
-                                ),
-                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
-                              ),
-                              dropdownStyle: DropdownStyle(
-                                elevation: 10,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                              ),
-                              items: dmTypeList,
-                              child: const Text('حدد نوع العمل'),
-                            ),
-                          )
-                          ),
+                          // Expanded(child: Container(
+                          //   decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          //       color: Theme.of(context).cardColor,
+                          //       border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                          //   ),
+                          //   child: CustomDropdown<int>(
+                          //     onChange: (int? value, int index) {
+                          //       authController.setDMTypeIndex(index, true);
+                          //     },
+                          //     dropdownButtonStyle: DropdownButtonStyle(
+                          //       height: 45,
+                          //       padding: const EdgeInsets.symmetric(
+                          //         vertical: Dimensions.paddingSizeExtraSmall,
+                          //         horizontal: Dimensions.paddingSizeExtraSmall,
+                          //       ),
+                          //       primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                          //     ),
+                          //     dropdownStyle: DropdownStyle(
+                          //       elevation: 10,
+                          //       borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          //       padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                          //     ),
+                          //     items: dmTypeList,
+                          //     child: const Text('حدد نوع العمل'),
+                          //   ),
+                          // )
+                          // ),
                           const SizedBox(width: Dimensions.paddingSizeLarge),
 
                           Expanded(child: addressController.zoneList != null ? Container(
@@ -395,35 +395,35 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 
                         ///Identity Type
                         Row(children: [
-                          Expanded(child: Container(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                color: Theme.of(context).cardColor,
-                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
-                            ),
-                            child: CustomDropdown<int>(
-                              onChange: (int? value, int index) {
-                                authController.setIdentityIndex(index);
-                              },
-                              // indexZeroNotSelected: true,
-                              dropdownButtonStyle: DropdownButtonStyle(
-                                height: 45,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: Dimensions.paddingSizeExtraSmall,
-                                  horizontal: Dimensions.paddingSizeExtraSmall,
-                                ),
-                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
-                              ),
-                              dropdownStyle: DropdownStyle(
-                                elevation: 10,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                              ),
-                              // items: dmTypeList,
-                              items: userIdentityTypelist,
-                              child: Text('أختر نوع الهوية'.tr),
-                            ),
-                          )),
+                          // Expanded(child: Container(
+                          //   decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          //       color: Theme.of(context).cardColor,
+                          //       border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                          //   ),
+                          //   child: CustomDropdown<int>(
+                          //     onChange: (int? value, int index) {
+                          //       authController.setIdentityIndex(index);
+                          //     },
+                          //     // indexZeroNotSelected: true,
+                          //     dropdownButtonStyle: DropdownButtonStyle(
+                          //       height: 45,
+                          //       padding: const EdgeInsets.symmetric(
+                          //         vertical: Dimensions.paddingSizeExtraSmall,
+                          //         horizontal: Dimensions.paddingSizeExtraSmall,
+                          //       ),
+                          //       primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                          //     ),
+                          //     dropdownStyle: DropdownStyle(
+                          //       elevation: 10,
+                          //       borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          //       padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                          //     ),
+                          //     // items: dmTypeList,
+                          //     items: userIdentityTypelist,
+                          //     child: Text('أختر نوع الهوية'.tr),
+                          //   ),
+                          // )),
                           const SizedBox(width: Dimensions.paddingSizeLarge),
                           ///IdNumber
                           Expanded(child: CustomTextFieldWidget(
@@ -489,69 +489,69 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                         ]),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                        Row(children: [
-                          ///Regions
-                          Expanded(child:
-                          Container(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                color: Theme.of(context).cardColor,
-                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
-                            ),
-                            child: CustomDropdown<int>(
-                              onChange: (int? value, int index) {
-                                authController.onRegionSelect(index);
-                              },
-                              dropdownButtonStyle: DropdownButtonStyle(
-                                height: 45,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: Dimensions.paddingSizeExtraSmall,
-                                  horizontal: Dimensions.paddingSizeExtraSmall,
-                                ),
-                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
-                              ),
-                              dropdownStyle: DropdownStyle(
-                                elevation: 10,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                              ),
-                              items: regions,
-                              child: const Text('أختر المنطقة'),
-                            ),
-                          )),
+                        // Row(children: [
+                        //   ///Regions
+                        //   Expanded(child:
+                        //   Container(
+                        //     decoration: BoxDecoration(
+                        //         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                        //         color: Theme.of(context).cardColor,
+                        //         border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                        //     ),
+                        //     child: CustomDropdown<int>(
+                        //       onChange: (int? value, int index) {
+                        //         authController.onRegionSelect(index);
+                        //       },
+                        //       dropdownButtonStyle: DropdownButtonStyle(
+                        //         height: 45,
+                        //         padding: const EdgeInsets.symmetric(
+                        //           vertical: Dimensions.paddingSizeExtraSmall,
+                        //           horizontal: Dimensions.paddingSizeExtraSmall,
+                        //         ),
+                        //         primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                        //       ),
+                        //       dropdownStyle: DropdownStyle(
+                        //         elevation: 10,
+                        //         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                        //         padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                        //       ),
+                        //       items: regions,
+                        //       child: const Text('أختر المنطقة'),
+                        //     ),
+                        //   )),
 
-                          const SizedBox(width: Dimensions.paddingSizeLarge),
-                          ///City
-                          Expanded(child:
-                          Container(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                color: Theme.of(context).cardColor,
-                                border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
-                            ),
-                            child: CustomDropdown<int>(
-                              onChange: (int? value, int index) {
-                                authController.onCitySelect(index);
-                              },
-                              dropdownButtonStyle: DropdownButtonStyle(
-                                height: 45,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: Dimensions.paddingSizeExtraSmall,
-                                  horizontal: Dimensions.paddingSizeExtraSmall,
-                                ),
-                                primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
-                              ),
-                              dropdownStyle: DropdownStyle(
-                                elevation: 10,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                              ),
-                              items: cities,
-                              child: const Text('أختر المدينة'),
-                            ),
-                          )),
-                        ]),
-                        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+                        //   const SizedBox(width: Dimensions.paddingSizeLarge),
+                        //   ///City
+                        //   Expanded(child:
+                        //   Container(
+                        //     decoration: BoxDecoration(
+                        //         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                        //         color: Theme.of(context).cardColor,
+                        //         border: Border.all(color: Theme.of(context).primaryColor, width: 0.3)
+                        //     ),
+                        //     child: CustomDropdown<int>(
+                        //       onChange: (int? value, int index) {
+                        //         authController.onCitySelect(index);
+                        //       },
+                        //       dropdownButtonStyle: DropdownButtonStyle(
+                        //         height: 45,
+                        //         padding: const EdgeInsets.symmetric(
+                        //           vertical: Dimensions.paddingSizeExtraSmall,
+                        //           horizontal: Dimensions.paddingSizeExtraSmall,
+                        //         ),
+                        //         primaryColor: Theme.of(context).textTheme.bodyLarge!.color,
+                        //       ),
+                        //       dropdownStyle: DropdownStyle(
+                        //         elevation: 10,
+                        //         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                        //         padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                        //       ),
+                        //       items: cities,
+                        //       child: const Text('أختر المدينة'),
+                        //     ),
+                        //   )),
+                        // ]),
+                        // const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                         authController.vehicleIds != null ? Container(
                           decoration: BoxDecoration(
@@ -611,24 +611,24 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
 //                         ),
 //                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 //
-                        CustomTextFieldWidget(
-                          hintText: 'أدخل  رقم العربة',
-                          // authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
-                          //     : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
-                          controller: _carNumberController,
-                          focusNode: _carNumberNode,
-                          inputAction: TextInputAction.done,
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+                        // CustomTextFieldWidget(
+                        //   hintText: 'أدخل  رقم العربة',
+                        //   // authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
+                        //   //     : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
+                        //   controller: _carNumberController,
+                        //   focusNode: _carNumberNode,
+                        //   inputAction: TextInputAction.done,
+                        // ),
+                        // const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                        CustomTextFieldWidget(
-                          hintText: 'Vehicle Sequence Number',
-                          // authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
-                          //     : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
-                          controller: _vehicleNumberController,
-                          focusNode: _vehicleNumberNode,
-                          inputAction: TextInputAction.done,
-                        ),
+                        // CustomTextFieldWidget(
+                        //   hintText: 'Vehicle Sequence Number',
+                        //   // authController.identityTypeIndex == 0 ? 'Ex: XXXXX-XXXXXXX-X'
+                        //   //     : authController.identityTypeIndex == 1 ? 'L-XXX-XXX-XXX-XXX.' : 'XXX-XXXXX',
+                        //   controller: _vehicleNumberController,
+                        //   focusNode: _vehicleNumberNode,
+                        //   inputAction: TextInputAction.done,
+                        // ),
                         const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                         ListView.builder(
@@ -641,13 +641,13 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                             if(index == authController.pickedIdentities.length) {
                               return InkWell(
                                 onTap: () {
-                                  if(authController.pickedIdentities.length < 6){
+                                  if(authController.pickedIdentities.length < 2){
                                     authController.pickDmImageForRegistration(false, false);
                                   }else{
-                                    showCustomSnackBar('maximum_image_limit_is_6'.tr);
+                                    showCustomSnackBar('maximum_image_limit_is_2'.tr);
                                   }
                                 },
-                                child: DottedBorder(
+                                child:authController.pickedIdentities.length < 2 ? DottedBorder(
                                   color: Theme.of(context).primaryColor,
                                   strokeWidth: 1,
                                   strokeCap: StrokeCap.butt,
@@ -662,7 +662,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                                       Text('upload_identity_image'.tr, style: robotoMedium.copyWith(color: Theme.of(context).disabledColor)),
                                     ]),
                                   ),
-                                ),
+                                ) : SizedBox()
                               );
                             }
                             return Padding(
@@ -747,9 +747,13 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                         showCustomSnackBar('enter_a_valid_phone_number'.tr);
                       }else if(password.isEmpty) {
                         showCustomSnackBar('enter_password_for_delivery_man'.tr);
-                      }else if(!authController.spatialCheck || !authController.lowercaseCheck || !authController.uppercaseCheck || !authController.numberCheck || !authController.lengthCheck) {
+                      }
+                      else if(password.length < 8
+                        // !authController.spatialCheck || !authController.lowercaseCheck || !authController.uppercaseCheck || !authController.numberCheck || !authController.lengthCheck
+                        ) {
                         showCustomSnackBar('provide_valid_password'.tr);
-                      }else {
+                      }
+                      else {
                         authController.dmStatusChange(0.8);
                       }
                     }else{
@@ -757,6 +761,8 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                     }
                   },
                 ) : const Center(child: CircularProgressIndicator()),
+
+                SizedBox(height: 80),
 
               ]);
             });
@@ -789,11 +795,22 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
       showCustomSnackBar('upload_delivery_man_image'.tr);
     }else if (!phoneValid.isValid) {
       showCustomSnackBar('invalid_phone_number'.tr);
-    }else if(authController.vehicleIndex!-1 == -1) {
-      showCustomSnackBar('please_select_vehicle_for_the_deliveryman'.tr);
+    // }else if(authController.vehicleIndex!-1 == -1) {
+    //   showCustomSnackBar('please_select_vehicle_for_the_deliveryman'.tr);
     }else if(authController.pickedIdentities.isEmpty) {
       showCustomSnackBar('please_upload_identity_image'.tr);
     }else {
+     print("first name $fName");
+     print("last name $lName");
+      print("password $password");
+      print("phone $numberWithCountryCode");
+      print("email $email");
+      print("zone id ${addressController.zoneList![addressController.selectedZoneIndex!].id.toString()}");
+      print("identity type id ${authController.identityId}");
+      print("id number $idNumber");
+      print("date of birth ${authController.birthDateSend.toString()}");
+      print("vehicle id ${authController.vehicles![authController.vehicleIndex! - 1].id.toString()}");
+
       authController.registerDeliveryMan(DeliveryManBodyModel(
           fName: fName,
           lName: lName,
@@ -803,14 +820,14 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
           earning: '0',
           zoneId: addressController.zoneList![addressController.selectedZoneIndex!].id.toString(),  //authController.dmTypeIndex == 0 ? '1' :
           vehicleId: authController.vehicles![authController.vehicleIndex! - 1].id.toString(),
-          identityTypeId: authController.identityId,
+          identityTypeId: "",
           idNumber: idNumber,
           dateOfBirth: authController.birthDateSend.toString(),
-          regionId: authController.regionId,
-          cityId: authController.cityId,
-          carTypeId: authController.carTypeId,
-          carNumber: carNumber,
-          vehicleSequenceNumber: vehicleSequenceNumber
+          regionId: "",//authController.regionId,
+          cityId: "", //authController.cityId,
+          carTypeId: "",//authController.carTypeId,
+          carNumber: "",
+          vehicleSequenceNumber: ""
       ));
     }
   }

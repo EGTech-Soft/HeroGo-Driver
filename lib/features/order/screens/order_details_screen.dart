@@ -145,6 +145,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
               bool? isPrescriptionOrder = false;
               bool? taxIncluded = false;
               bool showChatPermission = true;
+              double product_price=0;
+              String? product_type = '';
               OrderModel? order = controllerOrderModel;
               if(order != null && orderController.orderDetailsModel != null) {
                 deliveryCharge = order.deliveryCharge;
@@ -157,6 +159,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                 extraPackagingAmount = order.extraPackagingAmount!;
                 referrerBonusAmount = order.referrerBonusAmount!;
                 couponDiscount = order.couponDiscountAmount;
+                product_price= double.tryParse(order.productPrice.toString()) ?? 0;
+                product_type= order.productType;
                 if(isPrescriptionOrder!){
                   double orderAmount = order.orderAmount ?? 0;
                   itemsPrice = (orderAmount + discount) - ((taxIncluded! ? 0 : tax!) + deliveryCharge! + additionalCharge) - dmTips!;
@@ -178,7 +182,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                 }
               }
               double subTotal = itemsPrice + addOns;
-              double total = itemsPrice + addOns - discount+ (taxIncluded! ? 0 : tax!) + deliveryCharge! - couponDiscount! + dmTips! + additionalCharge + extraPackagingAmount - referrerBonusAmount;
+              double total = product_price+itemsPrice + addOns - discount+ (taxIncluded! ? 0 : tax!) + deliveryCharge! - couponDiscount! + dmTips! + additionalCharge + extraPackagingAmount - referrerBonusAmount;
 
               if(controllerOrderModel != null){
                 parcel = controllerOrderModel.orderType == 'parcel';
@@ -207,7 +211,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                   child: Column(children: [
 
                     Row(children: [
-                      Text('${parcel! ? 'delivery_id'.tr : 'order_id'.tr}:', style: robotoRegular),
+                      Text('${parcel! ? 'order_id'.tr : 'order_id'.tr}:', style: robotoRegular),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                       Text(controllerOrderModel.id.toString(), style: robotoMedium),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
@@ -220,6 +224,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                       ),
                     ]),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
+
+                     Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                       // product type
+                       Text('${'product_type'.tr}: ', style: robotoRegular),
+                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                        Text(
+                          product_type!.tr,
+                          style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),
+                        ),
+                      ],
+                     ),
 
                     Row(children: [
                       Text('${parcel ? 'charge_payer'.tr : 'item'.tr}:', style: robotoRegular),
@@ -310,6 +327,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                         ),
                       )),
                       order: order!,
+                      customerDeliveredOrdersCount:parcel ? controllerOrderModel.customerDeliveredOrdersCount : null,
                     ),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -451,7 +469,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                       const SizedBox(height: Dimensions.paddingSizeLarge),
                     ]) : const SizedBox(),
                     const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
+                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('order_price'.tr, style: robotoRegular),
+                        Text('(+) ${PriceConverterHelper.convertPrice(product_price)}', style: robotoRegular),
+                      ],
+                    ),
                     !parcel ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Text('item_price'.tr, style: robotoRegular),
                       Row(mainAxisSize: MainAxisSize.min, children: [
@@ -532,7 +556,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                     SizedBox(height: extraPackagingAmount > 0 ? 10 : 0),
 
                     (order.additionalCharge != null && order.additionalCharge! > 0) ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text(Get.find<SplashController>().configModel!.additionalChargeName!, style: robotoRegular),
+                      Text("${Get.find<SplashController>().configModel!.additionalChargeName!}".tr, style: robotoRegular),
                       Text('(+) ${PriceConverterHelper.convertPrice(order.additionalCharge)}', style: robotoRegular, textDirection: TextDirection.ltr),
                     ]) : const SizedBox(),
                     (order.additionalCharge != null && order.additionalCharge! > 0) ? const SizedBox(height: 10) : const SizedBox(),

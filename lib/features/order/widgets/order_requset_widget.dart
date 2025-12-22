@@ -72,7 +72,7 @@ class OrderRequestWidget extends StatelessWidget {
 
                   Text(
                     parcel ? 'parcel'.tr : '${orderModel.detailsCount} ${orderModel.detailsCount! > 1 ? 'items'.tr : 'item'.tr}',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
+                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -88,7 +88,7 @@ class OrderRequestWidget extends StatelessWidget {
 
                   Text(
                     '${DateConverterHelper.timeDistanceInMin(orderModel.createdAt!)} ${'mins_ago'.tr}',
-                    style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall),
+                    style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -137,9 +137,15 @@ class OrderRequestWidget extends StatelessWidget {
 
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                  Text(
-                    'deliver_to'.tr, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style:  robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                  Row(
+                    children: [
+                      Text(
+                        'deliver_to'.tr, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style:  robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                      ),
+                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                     
+                    ],
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -147,7 +153,12 @@ class OrderRequestWidget extends StatelessWidget {
                     parcel ? orderModel.receiverDetails?.address ?? '' : orderModel.deliveryAddress?.address ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
                   ),
+                   Text(orderModel.customerDeliveredOrdersCount != null ? '(${orderModel.customerDeliveredOrdersCount} ${orderModel.customerDeliveredOrdersCount! > 1 ? 'previous_orders'.tr : 'previous_order'.tr})' : '',
+                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+                      ),
                 ])),
+
+                
 
                 InkWell(
                   onTap: () => Get.to(()=> OrderLocationScreen(orderModel: orderModel, orderController: orderController, index: index, onTap: onTap,)),
@@ -163,10 +174,164 @@ class OrderRequestWidget extends StatelessWidget {
                   ),
                 ),
               ]),
-
+      
             ]),
           ),
+          // 
+         // ---------- START: AREA + PRICES UI ----------
+Container(
+  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+  decoration: BoxDecoration(
+    color: Theme.of(context).cardColor,
+    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Dimensions.radiusDefault)),
+  ),
+  child: Directionality(
+    textDirection: Get.locale?.languageCode == 'ar'
+        ? TextDirection.rtl
+        : TextDirection.ltr,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
 
+        
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimensions.paddingSizeSmall,
+            vertical: Dimensions.paddingSizeSmall,
+          ),
+          decoration: BoxDecoration(
+            color: Theme.of(context).disabledColor.withOpacity(0.06),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              // FROM AREA
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'from'.tr,
+                      style: robotoBold.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      orderModel.areaName ?? '',
+                      style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).textTheme.bodyMedium!.color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Icon(Icons.arrow_forward_rounded,
+                  color: Theme.of(context).primaryColor, size: 20),
+
+              // TO AREA
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'to'.tr,
+                      style: robotoBold.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      orderModel.receiverAreaName ?? '',
+                      style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).textTheme.bodyMedium!.color,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+       
+        Row(
+          children: [
+            // SHIPPING PRICE
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).primaryColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.monetization_on_outlined,
+                        size: 18,
+                      ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '${'shipping_price'.tr}: ${orderModel.orderAmount ?? 0.0} ${'currency_symbol'.tr}',
+                        style: robotoMedium.copyWith(
+                          fontSize: Dimensions.fontSizeSmall,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: Dimensions.paddingSizeSmall),
+
+            // ORDER PRICE
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: Theme.of(context).dividerTheme.color ??
+                        Colors.grey.shade300,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.shopping_bag_outlined,
+                        size: 18,
+                        color: Theme.of(context).disabledColor),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        '${'order_price'.tr}: ${orderModel.productPrice ?? 0.0 }  ${'currency_symbol'.tr}',
+                        style: robotoRegular.copyWith(
+                          fontSize: Dimensions.fontSizeSmall,
+                         // color: Theme.of(context).disabledColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+),
           Container(
             height: 80,
             decoration: BoxDecoration(
@@ -195,7 +360,7 @@ class OrderRequestWidget extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                     child: Text(
                       '${'payment'.tr} - ${orderModel.paymentMethod == 'cash_on_delivery' ? 'cod'.tr : orderModel.paymentMethod == 'wallet' ? 'wallet'.tr : 'digitally_paid'.tr}',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor),
+                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, ),
                     ),
                   ),
                 ]),

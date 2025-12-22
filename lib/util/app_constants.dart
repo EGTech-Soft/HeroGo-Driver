@@ -2,10 +2,10 @@ import 'package:tayer_delivery/features/language/domain/models/language_model.da
 import 'package:tayer_delivery/util/images.dart';
 
 class AppConstants {
-  static const String appName = 'طاير مان';
+  static const String appName = 'HiroGo';
   static const double appVersion = 2.10; ///Flutter sdk 3.24.3
 
-  static const String baseUrl = 'https://mrtayer.com';
+  static const String baseUrl = 'https://herogo.shop';
 
   static const String configUri = '/api/v1/config';
   static const String forgetPasswordUri = '/api/v1/auth/delivery-man/forgot-password';
@@ -28,7 +28,7 @@ class AppConstants {
   static const String aboutUsUri = '/about-us';
   static const String getRegions = '/api/v1/get-regions';                   // new
   static const String getRegionCities = '/api/v1/get-cities';               // new
-  static const String getCarType = '/api/v1/car-types';                     // new
+  static const String getCarType = '/api/v1/get-vehicles';                     // new
   static const String privacyPolicyUri = '/privacy-policy';
   static const String tramsAndConditionUri = '/terms-and-conditions';
   static const String driverRemoveUri = '/api/v1/delivery-man/remove-account?token=';
@@ -96,8 +96,9 @@ class AppConstants {
   static const String vendor = 'vendor';
 
   static List<LanguageModel> languages = [
+        LanguageModel(imageUrl: Images.arabic, languageName: 'عربى', countryCode: 'SA', languageCode: 'ar'),
     LanguageModel(imageUrl: Images.english, languageName: 'English', countryCode: 'US', languageCode: 'en'),
-    LanguageModel(imageUrl: Images.arabic, languageName: 'Arabic', countryCode: 'SA', languageCode: 'ar'),
+
   //   LanguageModel(imageUrl: Images.spanish, languageName: 'Spanish', countryCode: 'ES', languageCode: 'es'),
   //   LanguageModel(imageUrl: Images.bangla, languageName: 'Bengali', countryCode: 'BN', languageCode: 'bn'),
   ];
