@@ -396,5 +396,17 @@
   "Additional Charge": "Additional Charge",
   "asdelivery": "Delivery Man",
   "product_type": "Product Type",
-  "previous_orders": "Previous Orders"
+  "previous_orders": "Previous Orders",
+  "just_now": "Just now",
+  "minutes_ago": "minutes ago",
+  "hours_ago": "hours ago",
+  "days_ago": "days ago",
+  "weeks_ago": "weeks ago",
+  "months_ago": "months ago",
+  "years_ago": "years ago",
+   "day": "day",
+  "days": "days",
+  "year": "year",
+  "years": "years",
+  "and": "and"
 }

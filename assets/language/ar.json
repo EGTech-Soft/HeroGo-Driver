@@ -393,6 +393,18 @@
   "Additional Charge": "رسوم إضافية",
   "asdelivery": "رجل توصيل",
   "product_type": "نوع المنتج",
-  "previous_orders": "عدد الطلبات السابقة"
+  "previous_orders": "عدد الطلبات السابقة",
+    "just_now": "الآن",
+  "minutes_ago": "دقائق مضت",
+  "hours_ago": "ساعات مضت",
+  "days_ago": "أيام مضت",
+  "weeks_ago": "أسابيع مضت",
+  "months_ago": "شهور مضت",
+  "years_ago": "سنوات مضت",
+    "day": "يوم",
+  "days": "يوم",
+  "year": "سنة",
+  "years": "سنتين",
+  "and": "و"
 
 }

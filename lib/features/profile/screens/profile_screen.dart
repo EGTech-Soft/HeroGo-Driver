@@ -65,7 +65,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 30),
 
               Row(children: [
-                ProfileCardWidget(title: 'since_joining'.tr, data: '${profileController.profileModel!.memberSinceDays} ${'days'.tr}'),
+               ProfileCardWidget(
+                title: 'since_joining'.tr,
+                data: formatMembershipDuration(
+                  profileController.profileModel!.memberSinceDays ?? 0,
+                ),
+              ),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
                 ProfileCardWidget(title: 'total_order'.tr, data: profileController.profileModel!.orderCount.toString()),
               ]),
@@ -191,5 +196,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
     ).then((value) => Get.find<LocalizationController>().setLanguage(Get.find<LocalizationController>().getCacheLocaleFromSharedPref()));
   }
+
+  String formatMembershipDuration(int totalDays) {
+  if (totalDays <= 0) {
+    return '0 ${'days'.tr}';
+  }
+
+  const int daysInYear = 365;
+
+  final int years = totalDays ~/ daysInYear;
+  final int remainingDays = totalDays % daysInYear;
+
+  if (years == 0) {
+    return '$totalDays ${'days'.tr}';
+  }
+
+  if (remainingDays == 0) {
+    return '$years ${years == 1 ? 'year'.tr : 'years'.tr}';
+  }
+
+  return '$years ${years == 1 ? 'year'.tr : 'years'.tr} '
+         '${'and'.tr} '
+         '$remainingDays ${remainingDays == 1 ? 'day'.tr : 'days'.tr}';
+}
+
 
 }

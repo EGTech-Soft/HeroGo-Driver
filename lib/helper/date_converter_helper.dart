@@ -55,11 +55,38 @@ class DateConverterHelper {
     return DateFormat(_timeFormatter()).format(DateFormat('hh:mm:ss').parse(time));
   }
 
-  static int timeDistanceInMin(String time) {
-    DateTime currentTime = Get.find<SplashController>().currentTime;
-    DateTime rangeTime = dateTimeStringToDate(time);
-    return currentTime.difference(rangeTime).inMinutes;
+  static String timeDistanceSmart(String time) {
+  final DateTime currentTime = Get.find<SplashController>().currentTime;
+  final DateTime pastTime = dateTimeStringToDate(time);
+
+  final Duration diff = currentTime.difference(pastTime);
+
+  if (diff.inMinutes < 1) {
+    return 'just_now'.tr;
+  } 
+  else if (diff.inMinutes < 60) {
+    return '${diff.inMinutes} ${'minutes_ago'.tr}';
+  } 
+  else if (diff.inHours < 24) {
+    return '${diff.inHours} ${'hours_ago'.tr}';
+  } 
+  else if (diff.inDays < 7) {
+    return '${diff.inDays} ${'days_ago'.tr}';
+  } 
+  else if (diff.inDays < 30) {
+    final int weeks = (diff.inDays / 7).floor();
+    return '$weeks ${'weeks_ago'.tr}';
+  } 
+  else if (diff.inDays < 365) {
+    final int months = (diff.inDays / 30).floor();
+    return '$months ${'months_ago'.tr}';
+  } 
+  else {
+    final int years = (diff.inDays / 365).floor();
+    return '$years ${'years_ago'.tr}';
   }
+}
+
 
   static String _timeFormatter() {
     return Get.find<SplashController>().configModel!.timeformat == '24' ? 'HH:mm' : 'hh:mm a';

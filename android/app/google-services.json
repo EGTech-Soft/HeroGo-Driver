@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "269151833269",
-    "project_id": "mrtayer-dcf3c",
-    "storage_bucket": "mrtayer-dcf3c.firebasestorage.app"
+    "project_number": "683406990675",
+    "project_id": "hero-go-87db0",
+    "storage_bucket": "hero-go-87db0.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:269151833269:android:e956f3ebe4df96335bc2fc",
+        "mobilesdk_app_id": "1:683406990675:android:56b4f980680d86a2d495a6",
         "android_client_info": {
-          "package_name": "com.mrtayer.app"
+          "package_name": "com.hero.herogo"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBst5jzKwtgZB19gm03egoIYG3OyViO4wY"
+          "current_key": "AIzaSyB70FJ55LGWYfpNIo_7jYdN_mngtIBK6cc"
         }
       ],
       "services": {
@@ -26,7 +26,26 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:269151833269:android:1803f489a608c5eb5bc2fc",
+        "mobilesdk_app_id": "1:683406990675:android:f849e59459f3d660d495a6",
+        "android_client_info": {
+          "package_name": "com.herogo.delivary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB70FJ55LGWYfpNIo_7jYdN_mngtIBK6cc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:683406990675:android:48f902250f54dbbad495a6",
         "android_client_info": {
           "package_name": "com.tayarman.app"
         }
@@ -34,7 +53,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBst5jzKwtgZB19gm03egoIYG3OyViO4wY"
+          "current_key": "AIzaSyB70FJ55LGWYfpNIo_7jYdN_mngtIBK6cc"
         }
       ],
       "services": {

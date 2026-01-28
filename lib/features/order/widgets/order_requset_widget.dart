@@ -80,6 +80,7 @@ class OrderRequestWidget extends StatelessWidget {
                     parcel ? orderModel.parcelCategory != null ? orderModel.parcelCategory!.description ?? '' : '' : orderModel.storeAddress ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
                   ),
+                  
                 ])),
 
                 Column(
@@ -87,7 +88,7 @@ class OrderRequestWidget extends StatelessWidget {
                     children: [
 
                   Text(
-                    '${DateConverterHelper.timeDistanceInMin(orderModel.createdAt!)} ${'mins_ago'.tr}',
+                    '${DateConverterHelper.timeDistanceSmart(orderModel.createdAt!)}',
                     style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -324,6 +325,46 @@ Container(
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+        
+
+            // order product 
+            Container(
+              width: MediaQuery.of(context).size.width*0.45,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: Theme.of(context).dividerTheme.color ??
+                      Colors.grey.shade300,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.shopping_bag_outlined,
+                      size: 18,
+                      color: Theme.of(context).disabledColor),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '${'product_type'.tr}: ${orderModel.productType?? ''} ',
+                      style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                       // color: Theme.of(context).disabledColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

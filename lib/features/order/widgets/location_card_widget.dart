@@ -65,7 +65,7 @@ class LocationCardWidget extends StatelessWidget {
             ]),
 
             Text(
-              '${DateConverterHelper.timeDistanceInMin(orderModel.createdAt!)} ${'mins_ago'.tr}',
+              '${DateConverterHelper.timeDistanceSmart(orderModel.createdAt!)}',
               style: robotoBold.copyWith(color: Theme.of(context).primaryColor),
             ),
           ]),
