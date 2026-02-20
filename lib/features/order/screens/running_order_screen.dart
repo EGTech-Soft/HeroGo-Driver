@@ -10,8 +10,9 @@ class RunningOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+     Get.find<OrderController>().getCurrentOrders();
     return Scaffold(
-      appBar: CustomAppBarWidget(title: 'running_orders'.tr),
+      appBar: CustomAppBarWidget(title: 'running_orders'.tr,isBackButtonExist: false),
       body: GetBuilder<OrderController>(builder: (orderController) {
 
         return orderController.currentOrderList != null ? orderController.currentOrderList!.isNotEmpty ? RefreshIndicator(

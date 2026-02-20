@@ -348,6 +348,7 @@
   "no_transaction_found" : "No transaction found",
   "view_details" : "View Details",
   "deliver_to": "Deliver to",
+  "deliver_from": "Deliver from",
   "view_on_map": "View on map",
   "restaurant_is": "Restaurant is",
   "km_away_from_you": "km away from you",
@@ -408,5 +409,16 @@
   "days": "days",
   "year": "year",
   "years": "years",
-  "and": "and"
+  "and": "and",
+  "gotoSender": "Go to Pickup",
+  "gotoReceiver": "Go to Delivery",
+  "my_earnings": "My Earnings",
+  "order_requests": "Order Requests",
+  "pay_when_you_pickUp": "Pay when you pick up",
+  "get_when_you_deliver": "Get when you deliver",
+  "help_support": "Help & Support",
+  "address": "Address",
+  "email_us": "Email Us"
+
+
 }

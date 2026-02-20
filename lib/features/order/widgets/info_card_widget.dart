@@ -21,8 +21,9 @@ class InfoCardWidget extends StatelessWidget {
   final OrderModel order;
   final bool isChatAllow;
   final int? customerDeliveredOrdersCount;
+  final bool? isSender;
   const InfoCardWidget({super.key, required this.title, required this.image, required this.name, required this.address, required this.phone,
-    required this.latitude, required this.longitude, required this.showButton, this.messageOnTap, this.isStore = false, required this.order, required this.isChatAllow, this.customerDeliveredOrdersCount});
+    required this.latitude, required this.longitude, required this.showButton, this.messageOnTap, this.isStore = false, required this.order, required this.isChatAllow, this.customerDeliveredOrdersCount, this.isSender});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +37,7 @@ class InfoCardWidget extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
-        Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor)),
+        Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold )),
         const SizedBox(height: Dimensions.paddingSizeSmall),
 
         (name != null && name!.isNotEmpty) ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -49,17 +50,20 @@ class InfoCardWidget extends StatelessWidget {
 
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-            Text(name!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+            Text(name!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold )),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
             (isStore && customerDeliveredOrdersCount != null) ? Text(
               '${'previous_orders'.tr}: $customerDeliveredOrdersCount',
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
             ) : const SizedBox(),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
             Text(
               address!.address ?? '',
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor), maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall
+              //, color: Theme.of(context).disabledColor
+              ,fontWeight: FontWeight.bold 
+              ), maxLines: 2, overflow: TextOverflow.ellipsis,
             ),
             SizedBox(height: address!.address != null ? Dimensions.paddingSizeExtraSmall : 0),
 
@@ -91,7 +95,7 @@ class InfoCardWidget extends StatelessWidget {
                 icon: Icon(Icons.call, color: Theme.of(context).primaryColor, size: 20),
                 label: Text(
                   'call'.tr,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -100,7 +104,7 @@ class InfoCardWidget extends StatelessWidget {
                 icon: Icon(Icons.message, color: Theme.of(context).primaryColor, size: 20),
                 label: Text(
                   'chat'.tr,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold),
                 ),
               ) : const SizedBox(),
 
@@ -113,10 +117,11 @@ class InfoCardWidget extends StatelessWidget {
                     throw '${'could_not_launch'.tr} $url';
                   }
                 },
-                icon: Icon(Icons.directions, color: Theme.of(context).disabledColor, size: 20),
+              //  icon: Icon(Icons.directions, color: Theme.of(context).disabledColor, size: 20),
+               icon: Icon(Icons.location_pin, color: Theme.of(context).primaryColor, size: 20),
                 label: Text(
-                  'direction'.tr,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+                 isSender ==true ? 'gotoSender'.tr : 'gotoReceiver'.tr,
+                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold),
                 ),
               ),
 

@@ -107,7 +107,10 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
                 widget.isSenderPay ? 'want_to_collect_order_amount'.tr : 'want_to_complete_the_order'.tr, textAlign: TextAlign.center,
                 style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
               ),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
+               const SizedBox(height: Dimensions.paddingSizeLarge),
+              
+          
+              
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(
                   '${'order_amount'.tr}:', textAlign: TextAlign.center,
@@ -119,6 +122,32 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
                 ),
               ]),
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+               
+                double.parse(widget.currentOrderModel!.productPrice!)!=0 ?  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(
+                  '${'pay_when_you_pickUp'.tr}:', textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                Text(
+               PriceConverterHelper.convertPrice(double.parse(widget.currentOrderModel!.productPrice!))  , textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
+                ),
+              ]): SizedBox(),
+
+               double.parse(widget.currentOrderModel!.productPrice!)!=0 ?  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(
+                  '${'get_when_you_deliver'.tr}:', textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                Text(
+             widget.isSenderPay ? PriceConverterHelper.convertPrice(double.parse(widget.currentOrderModel!.productPrice!)+ widget.orderAmount!) : 
+             PriceConverterHelper.convertPrice(double.parse(widget.currentOrderModel!.productPrice!) + widget.orderAmount!) , textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
+                ),
+              ]): SizedBox(),
 
               const SizedBox(height: 40),
             ]),

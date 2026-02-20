@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:tayer_delivery/features/auth/controllers/auth_controller.dart';
 import 'package:tayer_delivery/features/order/controllers/order_controller.dart';
 import 'package:tayer_delivery/features/disbursement/helper/disbursement_helper.dart';
+import 'package:tayer_delivery/features/order/screens/running_order_screen.dart';
 import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
 import 'package:tayer_delivery/helper/notification_helper.dart';
 import 'package:tayer_delivery/helper/route_helper.dart';
@@ -47,7 +48,8 @@ class DashboardScreenState extends State<DashboardScreen> {
 
     _screens = [
       const HomeScreen(),
-      OrderRequestScreen(onTap: () => _setPage(0)),
+      RunningOrderScreen(),
+      //OrderRequestScreen(onTap: () => _setPage(0)),
       const OrderScreen(),
       const ProfileScreen(),
     ];

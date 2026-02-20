@@ -67,6 +67,80 @@ class OrderController extends GetxController implements GetxService {
   List<XFile> _pickedPrescriptions = [];
   List<XFile> get pickedPrescriptions => _pickedPrescriptions;
 
+    List<OrderModel>? _filteredOrderList;
+  List<OrderModel>? get filteredOrderList => _filteredOrderList;
+  
+  String _searchText = '';
+  String get searchText => _searchText;
+  
+  int _selectedTabIndex = 0; // 0 = all, 1 = today, 2 = this week, 3 = total
+  int get selectedTabIndex => _selectedTabIndex;
+  
+  String _searchFilterType = 'deliver_from'; // 'deliver_from' or 'deliver_to'
+  String get searchFilterType => _searchFilterType;
+  
+  // Set filtered list initially
+  void initializeFilteredList() {
+    _filteredOrderList = latestOrderList;
+    update();
+  }
+  
+  // Set search filter type
+  void setSearchFilterType(String type) {
+    _searchFilterType = type;
+    _filterOrders();
+    update();
+  }
+  
+  // Set search text
+  void setSearchText(String text) {
+    _searchText = text;
+    _filterOrders();
+    update();
+  }
+  
+  // Set selected tab
+  void setSelectedTab(int index) {
+    _selectedTabIndex = index;
+    _filterOrders();
+    update();
+  }
+  
+  // Filter orders based on search and tab
+  void _filterOrders() {
+    if (latestOrderList == null) return;
+    
+    List<OrderModel> filtered = List.from(latestOrderList!);
+    
+    // Apply search filter
+    if (_searchText.isNotEmpty) {
+      filtered = filtered.where((order) {
+        if (_searchFilterType == 'deliver_from') {
+          return order.areaName?.toLowerCase().contains(_searchText.toLowerCase()) ?? false;
+        } else {
+          return order.receiverDetails?.areaName?.toLowerCase().contains(_searchText.toLowerCase()) ?? false;
+        }
+      }).toList();
+    }
+    
+    // Apply tab filter (if needed - based on date)
+    // if (_selectedTabIndex == 1) {
+    //   // Filter for today
+    //   filtered = filtered.where((order) {
+    //     // Add your today filter logic
+    //   }).toList();
+    // }
+    
+    _filteredOrderList = filtered;
+    update();
+  }
+
+   @override
+  void onInit() {
+    super.onInit();
+    initializeFilteredList();
+  }
+
   void changeDeliveryImageStatus({bool isUpdate = true}){
     _showDeliveryImageField = !_showDeliveryImageField;
     if(isUpdate) {
@@ -222,11 +296,20 @@ class OrderController extends GetxController implements GetxService {
     _isLoading = true;
     update();
     ResponseModel responseModel = await orderServiceInterface.acceptOrder(orderID);
-    Get.back();
     if(responseModel.isSuccess) {
       _latestOrderList!.removeAt(index);
+      // Initialize _currentOrderList if it's null
+      if(_currentOrderList == null) {
+        _currentOrderList = [];
+      }
+      orderModel.orderStatus = 'handover'; // Set to handover status directly
       _currentOrderList!.add(orderModel);
+      Get.back(); // Close confirmation dialog
+      
+      // Update order status to handover on server
+      await updateOrderStatus(orderModel, AppConstants.handover);
     }else {
+      Get.back(); // Close confirmation dialog
       showCustomSnackBar(responseModel.message, isError: true);
     }
     _isLoading = false;

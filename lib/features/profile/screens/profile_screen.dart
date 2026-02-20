@@ -3,6 +3,7 @@ import 'package:tayer_delivery/features/auth/controllers/auth_controller.dart';
 import 'package:tayer_delivery/features/language/controllers/language_controller.dart';
 import 'package:tayer_delivery/features/language/widgets/language_bottom_sheet_widget.dart';
 import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
+import 'package:tayer_delivery/features/profile/screens/support_screen.dart';
 import 'package:tayer_delivery/features/profile/widgets/notification_status_change_bottom_sheet.dart';
 import 'package:tayer_delivery/features/splash/controllers/splash_controller.dart';
 import 'package:tayer_delivery/common/controllers/theme_controller.dart';
@@ -130,6 +131,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               ProfileButtonWidget(icon: Icons.edit, title: 'edit_profile'.tr, onTap: () {
                 Get.toNamed(RouteHelper.getUpdateProfileRoute());
+              }),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+
+              ProfileButtonWidget(icon: Icons.help_outline, title: 'help_support'.tr, onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const SupportScreen()));
               }),
               const SizedBox(height: Dimensions.paddingSizeSmall),
 

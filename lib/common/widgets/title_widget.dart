@@ -12,7 +12,7 @@ class TitleWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(title, style: robotoMedium),
+      Text(title, style: robotoMedium.copyWith(fontWeight: FontWeight.bold)),
       onTap != null ? InkWell(
         onTap: onTap as void Function()?,
         child: Padding(

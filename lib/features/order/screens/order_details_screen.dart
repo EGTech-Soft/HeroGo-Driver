@@ -109,7 +109,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
         }
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: Theme.of(context).cardColor.withOpacity(0.97),
         appBar: CustomAppBarWidget(title: 'order_details'.tr, onBackPressed: (){
         if(widget.fromNotification || widget.fromLocationScreen) {
             Get.offAllNamed(RouteHelper.getInitialRoute());
@@ -292,7 +292,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                         textAlign: TextAlign.start,
                         text: TextSpan(
                             text: '${'delivery_instruction'.tr}: ',
-                            style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyMedium!.color),
+                            style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyMedium!.color,fontWeight: FontWeight.bold),
                             children: <TextSpan>[
                               TextSpan(text: controllerOrderModel.deliveryInstruction!,
                                   style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)
@@ -328,6 +328,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                       )),
                       order: order!,
                       customerDeliveredOrdersCount:parcel ? controllerOrderModel.customerDeliveredOrdersCount : null,
+                      isSender: parcel ? true : false
                     ),
                     const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -363,7 +364,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                         boxShadow: Get.isDarkMode ? null : [BoxShadow(color: Colors.grey[200]!, spreadRadius: 1, blurRadius: 5)],
                       ),
                       child: controllerOrderModel.parcelCategory != null ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('parcel_category'.tr, style: robotoRegular),
+                        Text('parcel_category'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                         Row(children: [
                           ClipOval(child: CustomImageWidget(
@@ -378,14 +379,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                             ),
                             Text(
                               controllerOrderModel.parcelCategory!.description!, maxLines: 1, overflow: TextOverflow.ellipsis,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
                             ),
                           ])),
                         ]),
                       ]) : SizedBox(
                         width: context.width,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('parcel_category'.tr, style: robotoRegular),
+                          Text('parcel_category'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                           Text('no_parcel_category_data_found'.tr, style: robotoMedium),
@@ -472,8 +473,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                      Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('order_price'.tr, style: robotoRegular),
-                        Text('(+) ${PriceConverterHelper.convertPrice(product_price)}', style: robotoRegular),
+                        Text('order_price'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                        Text('(+) ${PriceConverterHelper.convertPrice(product_price)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                       ],
                     ),
                     !parcel ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -525,23 +526,23 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                     (referrerBonusAmount > 0) ? Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('referral_discount'.tr, style: robotoRegular),
-                        Text('(-) ${PriceConverterHelper.convertPrice(referrerBonusAmount)}', style: robotoRegular),
+                        Text('referral_discount'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                        Text('(-) ${PriceConverterHelper.convertPrice(referrerBonusAmount)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold)  ),
                       ],
                     ) : const SizedBox(),
                     SizedBox(height: referrerBonusAmount > 0 ? 10 : 0),
 
                     !taxIncluded && !parcel ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text('vat_tax'.tr, style: robotoRegular),
-                      Text('(+) ${PriceConverterHelper.convertPrice(tax)}', style: robotoRegular),
+                      Text('vat_tax'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                      Text('(+) ${PriceConverterHelper.convertPrice(tax)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                     ]) : const SizedBox(),
                     SizedBox(height: taxIncluded ? 0 : 10),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('delivery_man_tips'.tr, style: robotoRegular),
-                        Text('(+) ${PriceConverterHelper.convertPrice(dmTips)}', style: robotoRegular),
+                        Text('delivery_man_tips'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                        Text('(+) ${PriceConverterHelper.convertPrice(dmTips)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -549,21 +550,21 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                     (extraPackagingAmount > 0) ? Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('extra_packaging'.tr, style: robotoRegular),
-                        Text('(+) ${PriceConverterHelper.convertPrice(extraPackagingAmount)}', style: robotoRegular),
+                        Text('extra_packaging'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                        Text('(+) ${PriceConverterHelper.convertPrice(extraPackagingAmount)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                       ],
                     ) : const SizedBox(),
                     SizedBox(height: extraPackagingAmount > 0 ? 10 : 0),
 
                     (order.additionalCharge != null && order.additionalCharge! > 0) ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text("${Get.find<SplashController>().configModel!.additionalChargeName!}".tr, style: robotoRegular),
-                      Text('(+) ${PriceConverterHelper.convertPrice(order.additionalCharge)}', style: robotoRegular, textDirection: TextDirection.ltr),
+                      Text("${Get.find<SplashController>().configModel!.additionalChargeName!}".tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                      Text('(+) ${PriceConverterHelper.convertPrice(order.additionalCharge)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold), textDirection: TextDirection.ltr),
                     ]) : const SizedBox(),
                     (order.additionalCharge != null && order.additionalCharge! > 0) ? const SizedBox(height: 10) : const SizedBox(),
 
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text('delivery_fee'.tr, style: robotoRegular),
-                      Text('(+) ${PriceConverterHelper.convertPrice(deliveryCharge)}', style: robotoRegular),
+                      Text('delivery_fee'.tr, style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
+                      Text('(+) ${PriceConverterHelper.convertPrice(deliveryCharge)}', style: robotoRegular.copyWith(fontWeight: FontWeight.bold)),
                     ]),
 
                     Padding(
@@ -586,7 +587,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
 
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                             Text('total_amount'.tr, style: robotoMedium.copyWith(
-                              fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor,
+                              fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold
                             )),
                             Text(
                               PriceConverterHelper.convertPrice(total),
@@ -618,7 +619,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
 
                     !partialPay ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Text('total_amount'.tr, style: robotoMedium.copyWith(
-                        fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor,
+                        fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold
                       )),
                       Text(
                         PriceConverterHelper.convertPrice(total),

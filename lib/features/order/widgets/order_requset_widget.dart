@@ -38,6 +38,7 @@ class OrderRequestWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.8),width: 2    ),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10)],
       ),
       child: GetBuilder<OrderController>(builder: (orderController) {
@@ -49,39 +50,37 @@ class OrderRequestWidget extends StatelessWidget {
 
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                Container(
-                  height: 45, width: 45, alignment: Alignment.center,
-                  decoration: parcel ? BoxDecoration(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    color: Theme.of(context).primaryColor.withOpacity(0.2),
-                  ) : null,
-                  child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.radiusSmall), child: CustomImageWidget(
-                    image: parcel ? '${orderModel.parcelCategory != null ? orderModel.parcelCategory!.imageFullUrl : ''}' : orderModel.storeLogoFullUrl ?? '',
-                    height: parcel ? 30 : 45, width: parcel ? 30 : 45, fit: BoxFit.cover,
-                  )),
+              
+                   ClipRRect(
+                  borderRadius: BorderRadius.circular(50),
+                  child: Image.asset(Images.customerMarker, height: 45, width: 45, fit: BoxFit.contain),
                 ),
                 const SizedBox(width: Dimensions.paddingSizeSmall),
 
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                    parcel ? orderModel.parcelCategory != null ? orderModel.parcelCategory!.name ?? ''
-                      : '' : orderModel.storeName ?? 'no_store_data_found'.tr, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                Text(orderModel.customerDeliveredOrdersCount != null ? '(${orderModel.customerDeliveredOrdersCount} ${orderModel.customerDeliveredOrdersCount! > 1 ? 'previous_orders'.tr : 'previous_order'.tr})' : '',
+                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
+                      ),
+                  Row(
+                    children: [
+                      
+                      Text(
+                        'deliver_from'.tr, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style:  robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                     
+                    ],
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                   Text(
-                    parcel ? 'parcel'.tr : '${orderModel.detailsCount} ${orderModel.detailsCount! > 1 ? 'items'.tr : 'item'.tr}',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor,fontWeight: FontWeight.bold),
+                    parcel ? orderModel.areaName ?? '' : orderModel.areaName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                  Text(
-                    parcel ? orderModel.parcelCategory != null ? orderModel.parcelCategory!.description ?? '' : '' : orderModel.storeAddress ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
-                  ),
-                  
+                
                 ])),
+
 
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -96,13 +95,13 @@ class OrderRequestWidget extends StatelessWidget {
                   orderModel.deliveryAddress != null ? Container(
                     width: 110,
                     decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(0.15),
+                      color: Theme.of(context).primaryColor.withOpacity(0.8),
                       borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
                     child: Text(
                       '${distance > 1000 ? '1000+' : distance.toStringAsFixed(2)} ${'km_away_from_you'.tr}',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold,color: Theme.of(context).cardColor), textAlign: TextAlign.center,
                     ),
                   ) : Container(
                     height: 20, width: 30,
@@ -111,22 +110,71 @@ class OrderRequestWidget extends StatelessWidget {
                 ]),
               ]),
 
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  width: 5,
-                  margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge),
-                  child: ListView.builder(
-                    itemCount: 4,
-                    shrinkWrap: true,
-                    itemBuilder: (context, index) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-                        height: 5, width: 10, color: Colors.blue,
-                      );
-                    },
-                  ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                      
+                      
+                       Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+        
+
+            // order product 
+            Container(
+              width: MediaQuery.of(context).size.width*0.45,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Theme.of(context).dividerColor ??
+                      Colors.grey.shade300,
                 ),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.shopping_bag_outlined,
+                      size: 18,
+                      color: Theme.of(context).dividerColor,
+                      
+                      ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      '${'product_type'.tr}: ${orderModel.productType?? ''} ',
+                      style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        fontWeight: FontWeight.bold,
+                       // color: Theme.of(context).disabledColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+     
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      width: 5,
+                      margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge),
+                      child: ListView.builder(
+                        itemCount: 4,
+                        shrinkWrap: true,
+                        itemBuilder: (context, index) {
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
+                            height: 5, width: 10, color: Colors.blue,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -142,7 +190,7 @@ class OrderRequestWidget extends StatelessWidget {
                     children: [
                       Text(
                         'deliver_to'.tr, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style:  robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                        style:  robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                      
@@ -151,12 +199,10 @@ class OrderRequestWidget extends StatelessWidget {
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                   Text(
-                    parcel ? orderModel.receiverDetails?.address ?? '' : orderModel.deliveryAddress?.address ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor),
+                    parcel ? orderModel.receiverDetails?.areaName ?? '' : orderModel.deliveryAddress?.areaName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, fontWeight: FontWeight.bold),
                   ),
-                   Text(orderModel.customerDeliveredOrdersCount != null ? '(${orderModel.customerDeliveredOrdersCount} ${orderModel.customerDeliveredOrdersCount! > 1 ? 'previous_orders'.tr : 'previous_order'.tr})' : '',
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-                      ),
+                  
                 ])),
 
                 
@@ -170,7 +216,7 @@ class OrderRequestWidget extends StatelessWidget {
                     ),
                     child: Text(
                       'view_on_map'.tr,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).cardColor),
+                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).cardColor, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -195,74 +241,7 @@ Container(
       children: [
 
         
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeSmall,
-            vertical: Dimensions.paddingSizeSmall,
-          ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).disabledColor.withOpacity(0.06),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              // FROM AREA
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'from'.tr,
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      orderModel.areaName ?? '',
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).textTheme.bodyMedium!.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Icon(Icons.arrow_forward_rounded,
-                  color: Theme.of(context).primaryColor, size: 20),
-
-              // TO AREA
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'to'.tr,
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      orderModel.receiverAreaName ?? '',
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).textTheme.bodyMedium!.color,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-
+        
        
         Row(
           children: [
@@ -272,13 +251,14 @@ Container(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(24),
+                  color: Theme.of(context).primaryColor.withOpacity(0.8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
                     Icon(Icons.monetization_on_outlined,
                         size: 18,
+                        color: Theme.of(context).cardColor
                       ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -286,6 +266,8 @@ Container(
                         '${'shipping_price'.tr}: ${orderModel.orderAmount ?? 0.0} ${'currency_symbol'.tr}',
                         style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).cardColor,
                         ),
                       ),
                     ),
@@ -302,9 +284,9 @@ Container(
                     horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Theme.of(context).dividerTheme.color ??
+                    color: Theme.of(context).dividerColor ??
                         Colors.grey.shade300,
                   ),
                 ),
@@ -312,13 +294,17 @@ Container(
                   children: [
                     Icon(Icons.shopping_bag_outlined,
                         size: 18,
-                        color: Theme.of(context).disabledColor),
+                        color: Theme.of(context).dividerColor,
+                        
+                        ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         '${'order_price'.tr}: ${orderModel.productPrice ?? 0.0 }  ${'currency_symbol'.tr}',
                         style: robotoRegular.copyWith(
                           fontSize: Dimensions.fontSizeSmall,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).dividerColor,
                          // color: Theme.of(context).disabledColor,
                         ),
                       ),
@@ -329,46 +315,8 @@ Container(
             ),
           ],
         ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+       // const SizedBox(height: Dimensions.paddingSizeSmall),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-        
-
-            // order product 
-            Container(
-              width: MediaQuery.of(context).size.width*0.45,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: Theme.of(context).dividerTheme.color ??
-                      Colors.grey.shade300,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.shopping_bag_outlined,
-                      size: 18,
-                      color: Theme.of(context).disabledColor),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      '${'product_type'.tr}: ${orderModel.productType?? ''} ',
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                       // color: Theme.of(context).disabledColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ],
     ),
   ),
@@ -381,31 +329,31 @@ Container(
             ),
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
             margin: const EdgeInsets.all(0.2),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-              Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // Expanded(
+              //   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                  (Get.find<SplashController>().configModel!.showDmEarning! && Get.find<ProfileController>().profileModel != null
-                      && Get.find<ProfileController>().profileModel!.earnings == 1) ? Text(
-                    PriceConverterHelper.convertPrice(orderModel.originalDeliveryCharge! + orderModel.dmTips!),
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-                  ) : const SizedBox(),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              //     (Get.find<SplashController>().configModel!.showDmEarning! && Get.find<ProfileController>().profileModel != null
+              //         && Get.find<ProfileController>().profileModel!.earnings == 1) ? Text(
+              //       PriceConverterHelper.convertPrice(orderModel.originalDeliveryCharge! + orderModel.dmTips!),
+              //       style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+              //     ) : const SizedBox(),
+              //     const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-                    child: Text(
-                      '${'payment'.tr} - ${orderModel.paymentMethod == 'cash_on_delivery' ? 'cod'.tr : orderModel.paymentMethod == 'wallet' ? 'wallet'.tr : 'digitally_paid'.tr}',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, ),
-                    ),
-                  ),
-                ]),
-              ),
+              //     Container(
+              //       decoration: BoxDecoration(
+              //         color: Theme.of(context).primaryColor.withOpacity(0.15),
+              //         borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+              //       ),
+              //       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
+              //       child: Text(
+              //         '${'payment'.tr} - ${orderModel.paymentMethod == 'cash_on_delivery' ? 'cod'.tr : orderModel.paymentMethod == 'wallet' ? 'wallet'.tr : 'digitally_paid'.tr}',
+              //         style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, ),
+              //       ),
+              //     ),
+              //   ]),
+              // ),
 
               Expanded(
                 child: Row(children: [
@@ -426,12 +374,13 @@ Container(
                       minimumSize: const Size(1170, 40), padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        side: BorderSide(width: 1, color: Theme.of(context).disabledColor),
+                        side: BorderSide(width: 1, color: Theme.of(context).dividerColor),
                       ),
                     ),
                     child: Text('ignore'.tr, textAlign: TextAlign.center, style: robotoRegular.copyWith(
                       color: Theme.of(context).textTheme.bodyLarge!.color,
                       fontSize: Dimensions.fontSizeLarge,
+                      fontWeight: FontWeight.bold
                     )),
                   )),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -440,26 +389,33 @@ Container(
                     height: 40,
                     radius: Dimensions.radiusDefault,
                     buttonText: 'accept'.tr,
+                    backgroundColor: Theme.of(context).primaryColor,
                     fontSize: Dimensions.fontSizeDefault,
                     onPressed: () => Get.dialog(ConfirmationDialogWidget(
                       icon: Images.warning, title: 'are_you_sure_to_accept'.tr,
                       description: parcel ? 'you_want_to_accept_this_delivery'.tr : 'you_want_to_accept_this_order'.tr,
-                      onYesPressed: () {
-                        orderController.acceptOrder(orderModel.id, index, orderModel).then((isSuccess) {
-                          if(isSuccess) {
-                            onTap();
-                            orderModel.orderStatus = (orderModel.orderStatus == 'pending' || orderModel.orderStatus == 'confirmed')
-                                ? 'accepted' : orderModel.orderStatus;
-                            Get.toNamed(
-                              RouteHelper.getOrderDetailsRoute(orderModel.id),
-                              arguments: OrderDetailsScreen(
-                                orderId: orderModel.id, isRunningOrder: true, orderIndex: orderController.currentOrderList!.length-1,
-                              ),
-                            );
-                          }else {
-                            Get.find<OrderController>().getLatestOrders();
-                          }
-                        });
+                      onYesPressed: () async {
+                        bool isSuccess = await orderController.acceptOrder(orderModel.id, index, orderModel);
+                        if(isSuccess) {
+                          onTap();
+                          // Wait a bit for UI to settle, then navigate
+                          await Future.delayed(const Duration(milliseconds: 300));
+                          
+                          // Refresh order lists
+                          await Get.find<OrderController>().getCurrentOrders();
+                          
+                          // Navigate to order details
+                          int orderIndex = orderController.currentOrderList?.indexWhere((order) => order.id == orderModel.id) ?? 0;
+                          
+                          Get.toNamed(
+                            RouteHelper.getOrderDetailsRoute(orderModel.id),
+                            arguments: OrderDetailsScreen(
+                              orderId: orderModel.id, isRunningOrder: true, orderIndex: orderIndex >= 0 ? orderIndex : 0,
+                            ),
+                          );
+                        } else {
+                          Get.find<OrderController>().getLatestOrders();
+                        }
                       },
                     ), barrierDismissible: false),
                   )),
