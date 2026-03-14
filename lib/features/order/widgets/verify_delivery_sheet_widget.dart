@@ -19,9 +19,10 @@ class VerifyDeliverySheetWidget extends StatefulWidget {
   final double? orderAmount;
   final bool isSenderPay;
   final bool? isParcel;
+  final bool isPickupStage;
   final bool? isSetOtp;
   const VerifyDeliverySheetWidget({super.key, required this.currentOrderModel, required this.verify, required this.orderAmount,
-    required this.cod, this.isSenderPay = false, this.isParcel = false, this.isSetOtp = true});
+    required this.cod, this.isSenderPay = false, this.isParcel = false, this.isPickupStage = false, this.isSetOtp = true});
 
   @override
   State<VerifyDeliverySheetWidget> createState() => _VerifyDeliverySheetWidgetState();
@@ -44,6 +45,13 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: GetBuilder<OrderController>(builder: (orderController) {
+        final double productPrice = double.tryParse(widget.currentOrderModel.productPrice ?? '0') ?? 0;
+        final bool showPayWhenPickup = widget.isParcel!
+            ? (widget.isPickupStage && productPrice != 0)
+            : (productPrice != 0);
+        final bool showGetWhenDeliver = widget.isParcel!
+            ? (widget.isPickupStage == widget.isSenderPay)
+            : (productPrice != 0);
         return Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -113,7 +121,7 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
               
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(
-                  '${'order_amount'.tr}:', textAlign: TextAlign.center,
+                  '${'shipping_price'.tr}:', textAlign: TextAlign.center,
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
                 ),
                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),
@@ -124,30 +132,29 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
               ]),
               const SizedBox(height: Dimensions.paddingSizeLarge),
                
-                double.parse(widget.currentOrderModel!.productPrice!)!=0 ?  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              showPayWhenPickup ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(
                   '${'pay_when_you_pickUp'.tr}:', textAlign: TextAlign.center,
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
                 ),
                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                 Text(
-               PriceConverterHelper.convertPrice(double.parse(widget.currentOrderModel!.productPrice!))  , textAlign: TextAlign.center,
+                  PriceConverterHelper.convertPrice(productPrice), textAlign: TextAlign.center,
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
                 ),
-              ]): SizedBox(),
+              ]) : const SizedBox(),
 
-               double.parse(widget.currentOrderModel!.productPrice!)!=0 ?  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              showGetWhenDeliver ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(
-                  '${'get_when_you_deliver'.tr}:', textAlign: TextAlign.center,
+                widget.isSenderPay?   '${'get_when_you_pickUp'.tr}:':   '${'get_when_you_deliver'.tr}:', textAlign: TextAlign.center,
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
                 ),
                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                 Text(
-             widget.isSenderPay ? PriceConverterHelper.convertPrice(double.parse(widget.currentOrderModel!.productPrice!)+ widget.orderAmount!) : 
-             PriceConverterHelper.convertPrice(double.parse(widget.currentOrderModel!.productPrice!) + widget.orderAmount!) , textAlign: TextAlign.center,
+                  PriceConverterHelper.convertPrice(productPrice + widget.orderAmount!), textAlign: TextAlign.center,
                   style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor),
                 ),
-              ]): SizedBox(),
+              ]) : const SizedBox(),
 
               const SizedBox(height: 40),
             ]),
@@ -162,7 +169,7 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
                    if(widget.verify! && widget.isParcel!) {
                      Get.back(result: 'show_price_view');
                    } else {
-                     Get.find<OrderController>().updateOrderStatus(widget.currentOrderModel, widget.isSenderPay ? 'picked_up' : 'delivered', parcel: widget.isParcel).then((success) {
+                     Get.find<OrderController>().updateOrderStatus(widget.currentOrderModel, widget.isPickupStage ? 'picked_up' : 'delivered', parcel: widget.isParcel).then((success) {
                        if(success) {
                          Get.find<OrderController>().getOrderWithId(widget.currentOrderModel.id);
                          Get.find<ProfileController>().getProfile();
@@ -171,11 +178,11 @@ class _VerifyDeliverySheetWidgetState extends State<VerifyDeliverySheetWidget> {
                      });
                    }
                 } else{
-                  Get.find<OrderController>().updateOrderStatus(widget.currentOrderModel, widget.isSenderPay ? 'picked_up' : 'delivered', parcel: widget.isParcel).then((success) {
+                  Get.find<OrderController>().updateOrderStatus(widget.currentOrderModel, widget.isPickupStage ? 'picked_up' : 'delivered', parcel: widget.isParcel).then((success) {
                     if(success) {
                       Get.find<ProfileController>().getProfile();
                       Get.find<OrderController>().getCurrentOrders();
-                      if(!widget.isSenderPay) {
+                      if(!widget.isPickupStage) {
                         Get.offAllNamed(RouteHelper.getInitialRoute());
                       }
                     }

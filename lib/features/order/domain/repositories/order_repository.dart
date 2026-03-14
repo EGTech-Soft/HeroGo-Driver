@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tayer_delivery/api/api_client.dart';
@@ -49,7 +50,9 @@ class OrderRepository implements OrderRepositoryInterface {
   @override
   Future<List<OrderModel>?> getList() async {
     List<OrderModel>? currentOrderList;
-    Response response = await apiClient.getData(AppConstants.currentOrdersUri + _getUserToken());
+      // Get current location
+    Position position = await Geolocator.getCurrentPosition();
+    Response response = await apiClient.getData(AppConstants.currentOrdersUri + _getUserToken() + '&latitude=${position.latitude}&longitude=${position.longitude}');
     if(response.statusCode == 200) {
       currentOrderList = [];
       response.body.forEach((order) => currentOrderList!.add(OrderModel.fromJson(order)));
@@ -57,16 +60,25 @@ class OrderRepository implements OrderRepositoryInterface {
     return currentOrderList;
   }
 
-  @override
-  Future<List<OrderModel>?> getLatestOrders() async {
-    List<OrderModel>? latestOrderList;
-    Response response = await apiClient.getData(AppConstants.latestOrdersUri + _getUserToken());
-    if(response.statusCode == 200) {
-      latestOrderList = [];
-      response.body.forEach((order) => latestOrderList!.add(OrderModel.fromJson(order)));
-    }
-    return latestOrderList;
+ @override
+Future<List<OrderModel>?> getLatestOrders() async {
+  List<OrderModel>? latestOrderList;
+
+  // Get current location
+  Position position = await Geolocator.getCurrentPosition();
+
+  Response response = await apiClient.getData(
+    '${AppConstants.latestOrdersUri}${_getUserToken()}'
+    '&latitude=${position.latitude}'
+    '&longitude=${position.longitude}',
+  );
+
+  if (response.statusCode == 200) {
+    latestOrderList = [];
+    response.body.forEach((order) => latestOrderList!.add(OrderModel.fromJson(order)));
   }
+  return latestOrderList;
+}
 
   @override
   Future<ResponseModel> updateOrderStatus(UpdateStatusBodyModel updateStatusBody, List<MultipartBody> proofAttachment) async {

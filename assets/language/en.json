@@ -416,9 +416,11 @@
   "order_requests": "Order Requests",
   "pay_when_you_pickUp": "Pay when you pick up",
   "get_when_you_deliver": "Get when you deliver",
+  "get_when_you_pickUp": "Get when you pick up",
   "help_support": "Help & Support",
   "address": "Address",
-  "email_us": "Email Us"
+  "email_us": "Email Us",
+  "InvalidPhoneNumberOrPassword":"Invalid Phone Number Or Password"
 
 
 }

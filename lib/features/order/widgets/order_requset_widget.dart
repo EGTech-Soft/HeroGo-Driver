@@ -407,12 +407,12 @@ Container(
                           // Navigate to order details
                           int orderIndex = orderController.currentOrderList?.indexWhere((order) => order.id == orderModel.id) ?? 0;
                           
-                          Get.toNamed(
-                            RouteHelper.getOrderDetailsRoute(orderModel.id),
-                            arguments: OrderDetailsScreen(
-                              orderId: orderModel.id, isRunningOrder: true, orderIndex: orderIndex >= 0 ? orderIndex : 0,
-                            ),
-                          );
+                          // Get.toNamed(
+                          //   RouteHelper.getOrderDetailsRoute(orderModel.id),
+                          //   arguments: OrderDetailsScreen(
+                          //     orderId: orderModel.id, isRunningOrder: true, orderIndex: orderIndex >= 0 ? orderIndex : 0,
+                          //   ),
+                          // );
                         } else {
                           Get.find<OrderController>().getLatestOrders();
                         }

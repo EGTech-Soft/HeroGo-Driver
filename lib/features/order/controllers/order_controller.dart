@@ -269,7 +269,7 @@ class OrderController extends GetxController implements GetxService {
       Get.find<ProfileController>().getProfile();
       getCurrentOrders();
       currentOrder.orderStatus = status;
-      showCustomSnackBar(responseModel.message, isError: false);
+      showCustomSnackBar("تم تحديث حالة الطلب بنجاح", isError: false);
     }else {
       showCustomSnackBar(responseModel.message, isError: true);
     }

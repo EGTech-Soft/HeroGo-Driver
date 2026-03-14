@@ -413,8 +413,12 @@
   "order_requests": "الطلبات",
   "pay_when_you_pickUp": "ادفع عند الاستلام",
   "get_when_you_deliver": "احصل عند التسليم",
+  "get_when_you_pickUp": "احصل عند الاستلام",
   "help_support": "المساعدة والدعم",
   "address": "العنوان",
-  "email_us": "راسلنا عبر البريد الإلكتروني"
+  "email_us": "راسلنا عبر البريد الإلكتروني",
+  "enter_phone_number": "أدخل رقم هاتفك",
+  "InvalidPhoneNumberOrPassword":"رقم الهاتف أو كلمة المرور غير صحيحة"
+
 
 }

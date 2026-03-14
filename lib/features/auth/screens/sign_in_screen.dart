@@ -107,7 +107,7 @@ class SignInScreen extends StatelessWidget {
                     ),
                     TextButton(
                       onPressed: () => Get.toNamed(RouteHelper.getForgotPassRoute()),
-                      child: Text('${'forgot_password'.tr}?'),
+                      child: Text('${'forgot_password'.tr}'),
                     ),
                   ]),
                   const SizedBox(height: 50),
@@ -167,7 +167,8 @@ class SignInScreen extends StatelessWidget {
           await Get.find<ProfileController>().getProfile();
           Get.offAllNamed(RouteHelper.getInitialRoute());
         }else {
-          showCustomSnackBar(status.message);
+          print(status.message);
+          showCustomSnackBar(status.message=="Incorrect credential, please try again"?"InvalidPhoneNumberOrPassword".tr:status.message);
         }
       });
     }

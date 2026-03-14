@@ -109,6 +109,7 @@ class _ForgetPassScreenState extends State<ForgetPassScreen> {
             Get.toNamed(RouteHelper.getVerificationRoute(numberWithCountryCode));
           }
         }else {
+          print(status.message);
           showCustomSnackBar(status.message);
         }
       });
