@@ -800,17 +800,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     }else if(authController.pickedIdentities.isEmpty) {
       showCustomSnackBar('please_upload_identity_image'.tr);
     }else {
-     print("first name $fName");
-     print("last name $lName");
-      print("password $password");
-      print("phone $numberWithCountryCode");
-      print("email $email");
-      print("zone id ${addressController.zoneList![addressController.selectedZoneIndex!].id.toString()}");
-      print("identity type id ${authController.identityId}");
-      print("id number $idNumber");
-      print("date of birth ${authController.birthDateSend.toString()}");
-      print("vehicle id ${authController.vehicles![authController.vehicleIndex! - 1].id.toString()}");
-
+    
       authController.registerDeliveryMan(DeliveryManBodyModel(
           fName: fName,
           lName: lName,

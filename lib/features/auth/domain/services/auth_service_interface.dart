@@ -12,7 +12,7 @@ abstract class AuthServiceInterface {
   Future<Response> login(String phone, String password);
   Future<Response> updateToken();
   Future<bool> saveUserToken(String token, String zoneTopic);
-  String getUserToken();
+  Future<String> getUserToken();
   bool isLoggedIn();
   Future<bool> clearSharedData();
   Future<void> saveUserNumberAndPassword(String number, String password, String countryCode);

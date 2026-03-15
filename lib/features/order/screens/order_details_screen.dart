@@ -799,24 +799,31 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                   else if(pickedUp!) {
                     if(parcel && controllerOrderModel.chargePayer != 'sender') {
                       Get.bottomSheet(VerifyDeliverySheetWidget(
-                        currentOrderModel: controllerOrderModel, verify: Get.find<SplashController>().configModel!.orderDeliveryVerification,
-                        orderAmount: controllerOrderModel.orderAmount, cod: true, isParcel: parcel,
+                        currentOrderModel: controllerOrderModel, verify: true,
+                        orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: false, isParcel: parcel, isPickupStage: false,
                       ), isScrollControlled: true).then((value) {
                         if(value == 'show_price_view') {
                           Get.bottomSheet(VerifyDeliverySheetWidget(
                             currentOrderModel: controllerOrderModel, verify: false, isSetOtp: false,
-                            orderAmount: controllerOrderModel.orderAmount, cod: true, isSenderPay: false, isParcel: parcel,
+                            orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: false, isParcel: parcel, isPickupStage: false,
+                          ), isScrollControlled: true);
+                        }
+                      });
+                    }
+                    else if(parcel && controllerOrderModel.chargePayer == 'sender'){
+                      Get.bottomSheet(VerifyDeliverySheetWidget(
+                        currentOrderModel: controllerOrderModel, verify: true,
+                        orderAmount: controllerOrderModel.orderAmount, cod: true, isSenderPay: true, isParcel: parcel, isPickupStage: false,
+                      ), isScrollControlled: true).then((value) {
+                        if(value == 'show_price_view') {
+                          Get.bottomSheet(VerifyDeliverySheetWidget(
+                            currentOrderModel: controllerOrderModel, verify: false, isSetOtp: false,
+                            orderAmount: controllerOrderModel.orderAmount, cod: true, isSenderPay: true, isParcel: parcel, isPickupStage: false,
                           ), isScrollControlled: true);
                         }
                       });
                     }
                     else if((Get.find<SplashController>().configModel!.orderDeliveryVerification! || cod) && !parcel){
-                      Get.bottomSheet(VerifyDeliverySheetWidget(
-                        currentOrderModel: controllerOrderModel, verify: Get.find<SplashController>().configModel!.orderDeliveryVerification,
-                        orderAmount: controllerOrderModel.orderAmount, cod: cod,
-                      ), isScrollControlled: true);
-                    }
-                    else if(!cod && parcel && controllerOrderModel.chargePayer == 'sender'){
                       Get.bottomSheet(VerifyDeliverySheetWidget(
                         currentOrderModel: controllerOrderModel, verify: Get.find<SplashController>().configModel!.orderDeliveryVerification,
                         orderAmount: controllerOrderModel.orderAmount, cod: cod,
@@ -828,27 +835,34 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                     }
                   }
 
-                  else if(parcel && controllerOrderModel.chargePayer == 'sender' && cod){
-                    Get.bottomSheet(VerifyDeliverySheetWidget(
-                      currentOrderModel: controllerOrderModel, verify: Get.find<SplashController>().configModel!.orderDeliveryVerification,
-                      orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: true, isParcel: parcel, isPickupStage: true,
-                    ), isScrollControlled: true).then((value) {
-                      if(value == 'show_price_view') {
-                        Get.bottomSheet(VerifyDeliverySheetWidget(
-                          currentOrderModel: controllerOrderModel, verify: false, isSetOtp: false,
-                          orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: true, isParcel: parcel, isPickupStage: true,
-                        ), isScrollControlled: true);
-                      }
-                    });
-                  }
-
                   else if(handover!) {
                     if(Get.find<ProfileController>().profileModel!.active == 1) {
                       if(parcel) {
-                        Get.bottomSheet(VerifyDeliverySheetWidget(
-                          currentOrderModel: controllerOrderModel, verify: false,
-                          orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: false, isParcel: parcel, isPickupStage: true,
-                        ), isScrollControlled: true);
+                        if(controllerOrderModel.chargePayer == 'sender') {
+                          Get.bottomSheet(VerifyDeliverySheetWidget(
+                            currentOrderModel: controllerOrderModel, verify: true,
+                            orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: true, isParcel: parcel, isPickupStage: true,
+                          ), isScrollControlled: true).then((value) {
+                            if(value == 'show_price_view') {
+                              Get.bottomSheet(VerifyDeliverySheetWidget(
+                                currentOrderModel: controllerOrderModel, verify: false, isSetOtp: false,
+                                orderAmount: controllerOrderModel.orderAmount, cod: cod, isSenderPay: true, isParcel: parcel, isPickupStage: true,
+                              ), isScrollControlled: true);
+                            }
+                          });
+                        } else {
+                          Get.bottomSheet(VerifyDeliverySheetWidget(
+                            currentOrderModel: controllerOrderModel, verify: true,
+                            orderAmount: controllerOrderModel.orderAmount, cod: true, isSenderPay: false, isParcel: parcel, isPickupStage: true,
+                          ), isScrollControlled: true).then((value) {
+                            if(value == 'show_price_view') {
+                              Get.bottomSheet(VerifyDeliverySheetWidget(
+                                currentOrderModel: controllerOrderModel, verify: false, isSetOtp: false,
+                                orderAmount: controllerOrderModel.orderAmount, cod: true, isSenderPay: false, isParcel: parcel, isPickupStage: true,
+                              ), isScrollControlled: true);
+                            }
+                          });
+                        }
                       } else {
                         Get.find<OrderController>().updateOrderStatus(controllerOrderModel, AppConstants.pickedUp, back: widget.fromLocationScreen? false: true,
                           gotoDashboard: widget.fromLocationScreen? true: false);

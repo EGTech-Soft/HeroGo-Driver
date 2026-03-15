@@ -41,8 +41,8 @@ class AuthService implements AuthServiceInterface {
   }
 
   @override
-  String getUserToken() {
-    return authRepositoryInterface.getUserToken();
+  Future<String> getUserToken() async {
+    return await authRepositoryInterface.getUserToken();
   }
 
   @override

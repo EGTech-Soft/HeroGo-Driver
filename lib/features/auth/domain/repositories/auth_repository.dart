@@ -56,7 +56,8 @@ class AuthRepository implements AuthRepositoryInterface {
       FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
       FirebaseMessaging.instance.subscribeToTopic(sharedPreferences.getString(AppConstants.zoneTopic)!);
     }
-    return await apiClient.postData(AppConstants.tokenUri, {"_method": "put", "token": getUserToken(), "fcm_token": deviceToken}, handleError: false);
+    String token = await getUserToken();
+    return await apiClient.postData(AppConstants.tokenUri, {"_method": "put", "token": token, "fcm_token": deviceToken}, handleError: false);
   }
 
   Future<String?> _saveDeviceToken() async {
@@ -78,9 +79,19 @@ class AuthRepository implements AuthRepositoryInterface {
   }
 
   @override
-  String getUserToken() {
-    return sharedPreferences.getString(AppConstants.token) ?? "";
+Future<String> getUserToken() async {
+  String? token = sharedPreferences.getString(AppConstants.token);
+
+  if (token == null || token.isEmpty) {
+    token = await FirebaseMessaging.instance.getToken();
+
+    if (token != null) {
+      await sharedPreferences.setString(AppConstants.token, token);
+    }
   }
+
+  return token ?? "";
+}
 
   @override
   bool isLoggedIn() {
@@ -92,7 +103,8 @@ class AuthRepository implements AuthRepositoryInterface {
     if(!GetPlatform.isWeb) {
       await FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.topic);
       FirebaseMessaging.instance.unsubscribeFromTopic(sharedPreferences.getString(AppConstants.zoneTopic)!);
-      apiClient.postData(AppConstants.tokenUri, {"_method": "put", "token": getUserToken()}, handleError: false);
+      String token = await getUserToken();
+      apiClient.postData(AppConstants.tokenUri, {"_method": "put", "token": token, "fcm_token": token}, handleError: false);
     }
     await sharedPreferences.remove(AppConstants.token);
     await sharedPreferences.setStringList(AppConstants.ignoreList, []);

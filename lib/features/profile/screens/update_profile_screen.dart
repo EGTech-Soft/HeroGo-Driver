@@ -168,7 +168,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
       showCustomSnackBar('enter_a_valid_phone_number'.tr);
     } else {
       ProfileModel updatedUser = ProfileModel(fName: firstName, lName: lastName, email: email, phone: phoneNumber);
-      profileController.updateUserInfo(updatedUser, Get.find<AuthController>().getUserToken()).then((isSuccess) async {
+      profileController.updateUserInfo(updatedUser, await Get.find<AuthController>().getUserToken()).then((isSuccess) async {
         if(isSuccess){
           await profileController.getProfile();
         }

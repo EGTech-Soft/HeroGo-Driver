@@ -9,7 +9,7 @@ abstract class AuthRepositoryInterface implements RepositoryInterface {
   Future<dynamic> login(String phone, String password);
   Future<dynamic> updateToken();
   Future<bool> saveUserToken(String token, String zoneTopic);
-  String getUserToken();
+  Future<String> getUserToken();
   bool isLoggedIn();
   Future<bool> clearSharedData();
   Future<void> saveUserNumberAndPassword(String number, String password, String countryCode);

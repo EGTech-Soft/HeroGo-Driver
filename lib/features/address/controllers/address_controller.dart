@@ -46,6 +46,9 @@ class AddressController extends GetxController implements GetxService {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+   LatLng? _currentLatLng;
+  LatLng? get currentLatLng => _currentLatLng;
+
   Future<void> getZoneList() async {
     _pickedLogo = null;
     _pickedCover = null;
@@ -122,13 +125,43 @@ class AddressController extends GetxController implements GetxService {
     return await addressServiceInterface.saveUserAddress(userAddress, address.zoneIds);
   }
 
+   /// Distance calculation (FAST - synchronous)
   double getRestaurantDistance(LatLng storeLatLng, {LatLng? customerLatLng}) {
-    double distance = 0;
-    distance = Geolocator.distanceBetween(storeLatLng.latitude, storeLatLng.longitude,
-      customerLatLng?.latitude ?? Get.find<ProfileController>().recordLocationBody?.latitude ?? 0,
-      customerLatLng?.longitude ?? Get.find<ProfileController>().recordLocationBody?.longitude?? 0,
+
+    LatLng userLocation = customerLatLng ??
+        _currentLatLng ??
+        LatLng(
+          Get.find<ProfileController>().recordLocationBody?.latitude ?? 0,
+          Get.find<ProfileController>().recordLocationBody?.longitude ?? 0,
+        );
+
+    double distance = Geolocator.distanceBetween(
+      storeLatLng.latitude,
+      storeLatLng.longitude,
+      userLocation.latitude,
+      userLocation.longitude,
     ) / 1000;
+
     return distance;
+  }
+
+    /// Call this once when app starts or screen opens
+  Future<void> loadCurrentLocation() async {
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      _currentLatLng = LatLng(position.latitude, position.longitude);
+
+      update();
+    } catch (e) {
+      // fallback to saved location
+      _currentLatLng = LatLng(
+        Get.find<ProfileController>().recordLocationBody?.latitude ?? 0,
+        Get.find<ProfileController>().recordLocationBody?.longitude ?? 0,
+      );
+    }
   }
 
 }

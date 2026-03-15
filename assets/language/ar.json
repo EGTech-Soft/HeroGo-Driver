@@ -227,7 +227,7 @@
   "identity_number": "رقم الهوية",
   "identity_images": "صور الهوية",
   "submit": "إرسال",
-  "delivery_man_registration_successful": "تم تسجيل مندوب التوصيل بنجاح",
+  "delivery_man_registration_successful": "تم تسجيل مندوب التوصيل بنجاح. سيتم التواصل معك قريباً",
   "enter_delivery_man_first_name": "أدخل الاسم الأول لمندوب التوصيل",
   "enter_delivery_man_last_name": "أدخل الاسم الأخير لمندوب التوصيل",
   "enter_delivery_man_email_address": "أدخل بريد مندوب التوصيل الإلكتروني",

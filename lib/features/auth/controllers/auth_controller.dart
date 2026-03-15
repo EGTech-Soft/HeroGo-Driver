@@ -184,8 +184,8 @@ class AuthController extends GetxController implements GetxService {
     return authServiceInterface.clearUserNumberAndPassword();
   }
 
-  String getUserToken() {
-    return authServiceInterface.getUserToken();
+  Future<String> getUserToken() async {
+    return await authServiceInterface.getUserToken();
   }
 
   Future<bool> setNotificationActive(bool isActive) async {

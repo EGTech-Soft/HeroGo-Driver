@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:shimmer_animation/shimmer_animation.dart';
+import 'package:tayer_delivery/features/address/controllers/address_controller.dart';
 import 'package:tayer_delivery/features/notification/controllers/notification_controller.dart';
 import 'package:tayer_delivery/features/order/controllers/order_controller.dart';
 import 'package:tayer_delivery/features/order/widgets/order_requset_widget.dart';
@@ -45,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
+    await   Get.find<AddressController>().loadCurrentLocation();
     Get.find<OrderController>().getIgnoreList();
     Get.find<OrderController>().removeFromIgnoreList();
     await Get.find<ProfileController>().getProfile();
@@ -54,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Get.find<OrderController>().initializeFilteredList();
     
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 10), (timer) async {
+    _timer = Timer.periodic(const Duration(minutes: 1), (timer) async {
       await Get.find<OrderController>().getLatestOrders();
       Get.find<OrderController>().initializeFilteredList();
     });
