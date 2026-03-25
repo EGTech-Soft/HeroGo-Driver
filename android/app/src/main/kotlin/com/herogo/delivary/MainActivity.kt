@@ -1,4 +1,4 @@
-package com.tayarman.app
+package com.herogo.delivary
 
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity

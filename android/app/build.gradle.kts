@@ -18,9 +18,10 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.tayarman.app"
+    namespace = "com.herogo.delivary"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
+    compileSdk=35
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -33,11 +34,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.tayarman.app"
+        applicationId = "com.herogo.delivary"
         minSdk = 23
-        targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        targetSdk=35
+        versionCode = 1
+        versionName = "1.0.1"
+        multiDexEnabled = true
     }
     signingConfigs {
         create("release") {
