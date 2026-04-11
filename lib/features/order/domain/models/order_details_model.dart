@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 class OrderDetailsModel {
   int? id;
   int? itemId;
@@ -17,6 +19,7 @@ class OrderDetailsModel {
   int? itemCampaignId;
   double? totalAddOnPrice;
   int? vendorId;
+  bool? orderDeliveryVerification;
 
   OrderDetailsModel({
     this.id,
@@ -37,6 +40,7 @@ class OrderDetailsModel {
     this.itemCampaignId,
     this.totalAddOnPrice,
     this.vendorId,
+    this.orderDeliveryVerification,
   });
 
   OrderDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -44,15 +48,17 @@ class OrderDetailsModel {
     itemId = json['item_id'];
     orderId = json['order_id'];
     price = json['price']?.toDouble();
-    itemDetails = json['item_details'] != null ? ItemDetails.fromJson(json['item_details']) : null;
+    itemDetails = json['item_details'] != null
+        ? ItemDetails.fromJson(json['item_details'])
+        : null;
     variation = [];
     foodVariation = [];
     if (json['variation'] != null && json['variation'].isNotEmpty) {
-      if(json['variation'][0]['values'] != null) {
+      if (json['variation'][0]['values'] != null) {
         json['variation'].forEach((v) {
           foodVariation!.add(FoodVariation.fromJson(v));
         });
-      }else {
+      } else {
         json['variation'].forEach((v) {
           variation!.add(Variations.fromJson(v));
         });
@@ -74,6 +80,9 @@ class OrderDetailsModel {
     itemCampaignId = json['item_campaign_id'];
     totalAddOnPrice = json['total_add_on_price']?.toDouble();
     vendorId = json['vendor_id'];
+    orderDeliveryVerification = json['order_delivery_verification'] == '1'
+        ? true
+        : false;
   }
 
   Map<String, dynamic> toJson() {
@@ -87,7 +96,7 @@ class OrderDetailsModel {
     }
     if (variation != null) {
       data['variation'] = variation!.map((v) => v.toJson()).toList();
-    }else if(foodVariation != null) {
+    } else if (foodVariation != null) {
       data['variation'] = foodVariation!.map((v) => v.toJson()).toList();
     }
     if (addOns != null) {
@@ -103,6 +112,7 @@ class OrderDetailsModel {
     data['item_campaign_id'] = itemCampaignId;
     data['total_add_on_price'] = totalAddOnPrice;
     data['vendor_id'] = vendorId;
+    data['order_delivery_verification'] = orderDeliveryVerification;
     return data;
   }
 }
@@ -197,12 +207,12 @@ class ItemDetails {
         categoryIds!.add(CategoryIds.fromJson(v));
       });
     }
-    if(json['food_variations'] != null && json['food_variations'] is !String) {
+    if (json['food_variations'] != null && json['food_variations'] is! String) {
       foodVariations = [];
       json['food_variations'].forEach((v) {
         foodVariations!.add(FoodVariation.fromJson(v));
       });
-    }else if(json['variations'] != null) {
+    } else if (json['variations'] != null) {
       variations = [];
       json['variations'].forEach((v) {
         variations!.add(Variations.fromJson(v));
@@ -248,17 +258,16 @@ class ItemDetails {
     if (categoryIds != null) {
       data['category_ids'] = categoryIds!.map((v) => v.toJson()).toList();
     }
-    if(foodVariations != null) {
+    if (foodVariations != null) {
       data['food_variations'] = foodVariations!.map((v) => v.toJson()).toList();
-    }else if(variations != null) {
+    } else if (variations != null) {
       data['variations'] = variations!.map((v) => v.toJson()).toList();
     }
     if (addOns != null) {
       data['add_ons'] = addOns!.map((v) => v.toJson()).toList();
     }
     if (choiceOptions != null) {
-      data['choice_options'] =
-          choiceOptions!.map((v) => v.toJson()).toList();
+      data['choice_options'] = choiceOptions!.map((v) => v.toJson()).toList();
     }
     data['price'] = price;
     data['tax'] = tax;
@@ -368,7 +377,14 @@ class FoodVariation {
   String? required;
   List<VariationValue>? variationValues;
 
-  FoodVariation({this.name, this.type, this.min, this.max, this.required, this.variationValues});
+  FoodVariation({
+    this.name,
+    this.type,
+    this.min,
+    this.max,
+    this.required,
+    this.variationValues,
+  });
 
   FoodVariation.fromJson(Map<String, dynamic> json) {
     name = json['name'];

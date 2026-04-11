@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-
 Color color = const Color(0xFF2E7D32);
-  ThemeData dark = ThemeData(
+ThemeData dark = ThemeData(
   fontFamily: 'Roboto',
-  primaryColor: color,                           // dark green
-  secondaryHeaderColor: const Color(0xFF4CAF50), 
+  primaryColor: color, // dark green
+  secondaryHeaderColor: const Color(0xFF4CAF50),
   disabledColor: const Color(0xFF9AA0A6),
   brightness: Brightness.dark,
   hintColor: const Color(0xFFBDBDBD),
@@ -14,9 +13,7 @@ Color color = const Color(0xFF2E7D32);
   scaffoldBackgroundColor: const Color(0xFF0F0F10),
   shadowColor: Colors.white.withOpacity(0.03),
 
-  textTheme: const TextTheme(
-    bodyMedium: TextStyle(color: Colors.white70),
-  ),
+  textTheme: const TextTheme(bodyMedium: TextStyle(color: Colors.white70)),
 
   iconTheme: IconThemeData(color: color),
 
@@ -41,12 +38,12 @@ Color color = const Color(0xFF2E7D32);
     secondary: const Color(0xFF4CAF50), // primaryMedium
     onPrimary: Colors.white,
     onSurface: Colors.white70,
-  ).copyWith(
-    surface: const Color(0xFF2F3136),
-    error: const Color(0xFFdd3135),
-  ),
+  ).copyWith(surface: const Color(0xFF2F3136), error: const Color(0xFFdd3135)),
 
-  popupMenuTheme: const PopupMenuThemeData(color: Color(0xFF2A2A2D), surfaceTintColor: Color(0xFF2A2A2D)),
+  popupMenuTheme: const PopupMenuThemeData(
+    color: Color(0xFF2A2A2D),
+    surfaceTintColor: Color(0xFF2A2A2D),
+  ),
   dialogTheme: const DialogThemeData(surfaceTintColor: Colors.white10),
 
   floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -55,12 +52,15 @@ Color color = const Color(0xFF2E7D32);
     foregroundColor: Colors.white,
   ),
 
-  bottomAppBarTheme: const BottomAppBarTheme(
+  bottomAppBarTheme: const BottomAppBarThemeData(
     surfaceTintColor: Colors.black,
     height: 60,
     padding: EdgeInsets.symmetric(vertical: 5),
   ),
 
-  dividerTheme: const DividerThemeData(thickness: 0.5, color: Color(0xFF8F9498)),
+  dividerTheme: const DividerThemeData(
+    thickness: 0.5,
+    color: Color(0xFF8F9498),
+  ),
   tabBarTheme: const TabBarThemeData(dividerColor: Colors.transparent),
 );

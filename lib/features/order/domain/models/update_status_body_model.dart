@@ -6,7 +6,13 @@ class UpdateStatusBodyModel {
   String method = 'put';
   String? reason;
 
-  UpdateStatusBodyModel({this.token, this.orderId, this.status, this.otp, this.reason});
+  UpdateStatusBodyModel({
+    this.token,
+    this.orderId,
+    this.status,
+    this.otp,
+    this.reason,
+  });
 
   UpdateStatusBodyModel.fromJson(Map<String, dynamic> json) {
     token = json['token'];
@@ -22,9 +28,9 @@ class UpdateStatusBodyModel {
     data['token'] = token!;
     data['order_id'] = orderId.toString();
     data['status'] = status!;
-    data['otp'] = otp??'';
+    data['otp'] = otp ?? '';
     data['_method'] = method;
-    if(reason != '' && reason != null) {
+    if (reason != '' && reason != null) {
       data['reason'] = reason!;
     }
     return data;

@@ -10,32 +10,45 @@ class RunningOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-     Get.find<OrderController>().getCurrentOrders();
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: 'running_orders'.tr,isBackButtonExist: false),
-      body: GetBuilder<OrderController>(builder: (orderController) {
-
-        return orderController.currentOrderList != null ? orderController.currentOrderList!.isNotEmpty ? RefreshIndicator(
-          onRefresh: () async {
-            await orderController.getCurrentOrders();
-          },
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Center(child: SizedBox(
-              width: 1170,
-              child: ListView.builder(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                itemCount: orderController.currentOrderList!.length,
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemBuilder: (context, index) {
-                  return HistoryOrderWidget(orderModel: orderController.currentOrderList![index], isRunning: true, index: index);
-                },
-              ),
-            )),
-          ),
-        ) : Center(child: Text('no_order_found'.tr)) : const Center(child: CircularProgressIndicator());
-      }),
-    );
+    Get.find<OrderController>().getCurrentOrders();
+    return GetBuilder<OrderController>(builder: (orderController) {
+      return Scaffold(
+        appBar: CustomAppBarWidget(
+          title: 'running_orders'.tr,
+          isBackButtonExist: false,
+          orderCount: orderController.currentOrderList?.length,
+        ),
+        body: orderController.currentOrderList != null
+            ? orderController.currentOrderList!.isNotEmpty
+                ? RefreshIndicator(
+                    onRefresh: () async {
+                      await orderController.getCurrentOrders();
+                    },
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Center(
+                          child: SizedBox(
+                        width: 1170,
+                        child: ListView.builder(
+                          padding:
+                              const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                          itemCount: orderController.currentOrderList!.length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (context, index) {
+                            return HistoryOrderWidget(
+                                orderModel:
+                                    orderController.currentOrderList![index],
+                                isRunning: true,
+                                index: index);
+                          },
+                        ),
+                      )),
+                    ),
+                  )
+                : Center(child: Text('no_order_found'.tr))
+            : const Center(child: CircularProgressIndicator()),
+      );
+    });
   }
 }

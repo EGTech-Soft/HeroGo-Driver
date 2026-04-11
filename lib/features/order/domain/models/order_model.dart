@@ -182,67 +182,74 @@ class OrderModel {
     prescriptionOrder = json['prescription_order'];
 
     // Fixed: order_attachment_full_url parsing with null checks
-    if(json['order_attachment_full_url'] != null){
-      if(json['order_attachment_full_url'].toString().startsWith('[')){
+    if (json['order_attachment_full_url'] != null) {
+      if (json['order_attachment_full_url'].toString().startsWith('[')) {
         orderAttachmentFullUrl = [];
-        if(json['order_attachment_full_url'] is String) {
+        if (json['order_attachment_full_url'] is String) {
           jsonDecode(json['order_attachment_full_url']).forEach((v) {
-            if(v != null && v.toString().isNotEmpty) {
+            if (v != null && v.toString().isNotEmpty) {
               orderAttachmentFullUrl!.add(v.toString());
             }
           });
-        }else{
+        } else {
           json['order_attachment_full_url'].forEach((v) {
-            if(v != null && v.toString().isNotEmpty) {
+            if (v != null && v.toString().isNotEmpty) {
               orderAttachmentFullUrl!.add(v.toString());
             }
           });
         }
-      }else{
+      } else {
         orderAttachmentFullUrl = [];
         String value = json['order_attachment_full_url'].toString();
-        if(value.isNotEmpty && value != 'null') {
+        if (value.isNotEmpty && value != 'null') {
           orderAttachmentFullUrl!.add(value);
         }
       }
     }
 
-    deliveryAddress = json['delivery_address'] != null ? DeliveryAddress.fromJson(json['delivery_address']) : null;
-    receiverDetails = json['receiver_details'] != null ? DeliveryAddress.fromJson(json['receiver_details']) : null;
-    parcelCategory = json['parcel_category'] != null ? ParcelCategory.fromJson(json['parcel_category']) : null;
-    customer = json['customer'] != null ? Customer.fromJson(json['customer']) : null;
+    deliveryAddress = json['delivery_address'] != null
+        ? DeliveryAddress.fromJson(json['delivery_address'])
+        : null;
+    receiverDetails = json['receiver_details'] != null
+        ? DeliveryAddress.fromJson(json['receiver_details'])
+        : null;
+    parcelCategory = json['parcel_category'] != null
+        ? ParcelCategory.fromJson(json['parcel_category'])
+        : null;
+    customer = json['customer'] != null
+        ? Customer.fromJson(json['customer'])
+        : null;
     dmTips = json['dm_tips']?.toDouble();
     cutlery = json['cutlery'];
     unavailableItemNote = json['unavailable_item_note'];
     deliveryInstruction = json['delivery_instruction'];
 
-    
     // Fixed: order_proof_full_url parsing with null checks
-    if(json['order_proof_full_url'] != null){
-      if(json['order_proof_full_url'].toString().startsWith('[')){
+    if (json['order_proof_full_url'] != null) {
+      if (json['order_proof_full_url'].toString().startsWith('[')) {
         orderProofFullUrl = [];
-        if(json['order_proof_full_url'] is String) {
+        if (json['order_proof_full_url'] is String) {
           jsonDecode(json['order_proof_full_url']).forEach((v) {
-            if(v != null && v.toString().isNotEmpty) {
+            if (v != null && v.toString().isNotEmpty) {
               orderProofFullUrl!.add(v.toString());
             }
           });
-        }else{
+        } else {
           json['order_proof_full_url'].forEach((v) {
-            if(v != null && v.toString().isNotEmpty) {
+            if (v != null && v.toString().isNotEmpty) {
               orderProofFullUrl!.add(v.toString());
             }
           });
         }
-      }else{
+      } else {
         orderProofFullUrl = [];
         String value = json['order_proof_full_url'].toString();
-        if(value.isNotEmpty && value != 'null') {
+        if (value.isNotEmpty && value != 'null') {
           orderProofFullUrl!.add(value);
         }
       }
     }
-    
+
     if (json['payments'] != null) {
       payments = <Payments>[];
       json['payments'].forEach((v) {
@@ -253,8 +260,10 @@ class OrderModel {
     taxStatus = json['tax_status'] == 'included' ? true : false;
     additionalCharge = json['additional_charge']?.toDouble() ?? 0;
     isGuest = json['is_guest'];
-    flashAdminDiscountAmount = json['flash_admin_discount_amount']?.toDouble() ?? 0;
-    flashStoreDiscountAmount = json['flash_store_discount_amount']?.toDouble() ?? 0;
+    flashAdminDiscountAmount =
+        json['flash_admin_discount_amount']?.toDouble() ?? 0;
+    flashStoreDiscountAmount =
+        json['flash_store_discount_amount']?.toDouble() ?? 0;
     extraPackagingAmount = json['extra_packaging_amount']?.toDouble();
     referrerBonusAmount = json['ref_bonus_amount']?.toDouble();
     storeBusinessModel = json['store_business_model'];
@@ -384,7 +393,9 @@ class DeliveryAddress {
     contactPersonName = json['contact_person_name'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    zoneId = json['zone_id'] != null && json['zone_id'] != 'null' ? int.parse(json['zone_id'].toString()) : null;
+    zoneId = json['zone_id'] != null && json['zone_id'] != 'null'
+        ? int.parse(json['zone_id'].toString())
+        : null;
     streetNumber = json['road'];
     house = json['house'];
     floor = json['floor'];
@@ -422,7 +433,7 @@ class Customer {
   String? createdAt;
   String? updatedAt;
   String? cmFirebaseToken;
-  
+
   Customer({
     this.id,
     this.fName,
