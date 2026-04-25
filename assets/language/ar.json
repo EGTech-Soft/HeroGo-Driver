@@ -419,5 +419,12 @@
   "address": "العنوان",
   "email_us": "راسلنا عبر البريد الإلكتروني",
   "enter_phone_number": "أدخل رقم هاتفك",
-  "InvalidPhoneNumberOrPassword": "رقم الهاتف أو كلمة المرور غير صحيحة"
+  "InvalidPhoneNumberOrPassword": "رقم الهاتف أو كلمة المرور غير صحيحة",
+  "rate_the_customer": "تقييم العميل",
+  "write_a_comment": "أكتب تعليقاً",
+  "skip": "تخطي",
+  "please_select_a_rating": "يرجى اختيار التقييم",
+  "warning": "تنبيه",
+  "piece": "قطعة",
+  "products": "منتج"
 }

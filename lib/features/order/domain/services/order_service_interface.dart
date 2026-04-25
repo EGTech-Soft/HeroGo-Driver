@@ -6,6 +6,7 @@ import 'package:tayer_delivery/features/order/domain/models/ignore_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_cancellation_body.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_details_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
+import 'package:tayer_delivery/features/order/domain/models/review_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/update_status_body_model.dart';
 
 abstract class OrderServiceInterface{
@@ -23,4 +24,5 @@ abstract class OrderServiceInterface{
   List<int?> prepareIgnoreIdList(List<IgnoreModel> ignoredRequests);
   List<IgnoreModel> tempList(DateTime currentTime, List<IgnoreModel> ignoredRequests);
   List<MultipartBody> prepareOrderProofImages(List<XFile> pickedPrescriptions);
+  Future<ResponseModel> submitReview(ReviewBodyModel reviewBody);
 }

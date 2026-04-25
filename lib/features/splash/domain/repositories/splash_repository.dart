@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tayer_delivery/api/api_client.dart';
@@ -12,27 +14,34 @@ class SplashRepository implements SplashRepositoryInterface {
   @override
   Future<Response> getConfigData() async {
     Response response = await apiClient.getData(AppConstants.configUri);
+    log(response.body.toString());
     return response;
   }
 
   @override
   Future<bool> initSharedData() {
-    if(!sharedPreferences.containsKey(AppConstants.theme)) {
+    if (!sharedPreferences.containsKey(AppConstants.theme)) {
       return sharedPreferences.setBool(AppConstants.theme, false);
     }
-    if(!sharedPreferences.containsKey(AppConstants.countryCode)) {
-      return sharedPreferences.setString(AppConstants.countryCode, AppConstants.languages[0].countryCode!);
+    if (!sharedPreferences.containsKey(AppConstants.countryCode)) {
+      return sharedPreferences.setString(
+        AppConstants.countryCode,
+        AppConstants.languages[0].countryCode!,
+      );
     }
-    if(!sharedPreferences.containsKey(AppConstants.languageCode)) {
-      return sharedPreferences.setString(AppConstants.languageCode, AppConstants.languages[0].languageCode!);
+    if (!sharedPreferences.containsKey(AppConstants.languageCode)) {
+      return sharedPreferences.setString(
+        AppConstants.languageCode,
+        AppConstants.languages[0].languageCode!,
+      );
     }
-    if(!sharedPreferences.containsKey(AppConstants.notification)) {
+    if (!sharedPreferences.containsKey(AppConstants.notification)) {
       return sharedPreferences.setBool(AppConstants.notification, true);
     }
-    if(!sharedPreferences.containsKey(AppConstants.notificationCount)) {
+    if (!sharedPreferences.containsKey(AppConstants.notificationCount)) {
       sharedPreferences.setInt(AppConstants.notificationCount, 0);
     }
-    if(!sharedPreferences.containsKey(AppConstants.ignoreList)) {
+    if (!sharedPreferences.containsKey(AppConstants.ignoreList)) {
       sharedPreferences.setStringList(AppConstants.ignoreList, []);
     }
     return Future.value(true);
@@ -67,5 +76,4 @@ class SplashRepository implements SplashRepositoryInterface {
   Future update(Map<String, dynamic> body) {
     throw UnimplementedError();
   }
-
 }

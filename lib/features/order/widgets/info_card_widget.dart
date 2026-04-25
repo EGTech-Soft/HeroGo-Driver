@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:tayer_delivery/features/order/domain/models/order_details_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
 import 'package:tayer_delivery/util/dimensions.dart';
 import 'package:tayer_delivery/util/styles.dart';
@@ -22,6 +25,8 @@ class InfoCardWidget extends StatelessWidget {
   final bool isChatAllow;
   final int? customerDeliveredOrdersCount;
   final bool? isSender;
+  final CustomerReview? customerReview;
+
   const InfoCardWidget({
     super.key,
     required this.title,
@@ -38,10 +43,15 @@ class InfoCardWidget extends StatelessWidget {
     required this.isChatAllow,
     this.customerDeliveredOrdersCount,
     this.isSender,
+    this.customerReview,
   });
 
   @override
   Widget build(BuildContext context) {
+    log("isStore: $isStore");
+    log(
+      "======$isStore,customerReview:${customerReview != null},customerDeliveredOrdersCount:${customerDeliveredOrdersCount != null},order.customer?.orderCount:${order.customer?.orderCount}  ${(!isStore && (customerReview != null || customerDeliveredOrdersCount != null || order.customer?.orderCount != null))}",
+    );
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeSmall,
@@ -103,19 +113,69 @@ class InfoCardWidget extends StatelessWidget {
                               const SizedBox(
                                 height: Dimensions.paddingSizeExtraSmall,
                               ),
-                              (isStore && customerDeliveredOrdersCount != null)
-                                  ? Text(
-                                      '${'previous_orders'.tr}: $customerDeliveredOrdersCount',
-                                      style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeSmall,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    )
-                                  : const SizedBox(),
-                              const SizedBox(
-                                height: Dimensions.paddingSizeExtraSmall,
-                              ),
+                              if ((customerReview != null ||
+                                  customerDeliveredOrdersCount != null ||
+                                  order.customer?.orderCount != null))
+                                Container(
+                                  margin: const EdgeInsets.only(
+                                    bottom: Dimensions.paddingSizeExtraSmall,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      if (customerReview != null)
+                                        Row(
+                                          children: [
+                                            Row(
+                                              children: _buildStars(
+                                                customerReview!.averageRating ??
+                                                    0,
+                                              ),
+                                            ),
+                                            Text(
+                                              ' (${customerReview!.totalReviews ?? 0})',
+                                              style: robotoRegular.copyWith(
+                                                fontSize: 10,
+                                                color: Theme.of(
+                                                  context,
+                                                ).disabledColor,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      if (customerDeliveredOrdersCount !=
+                                              null ||
+                                          order.customer?.orderCount != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: Dimensions
+                                                .paddingSizeExtraSmall,
+                                          ),
+                                          child: Text(
+                                            '(${'previous_orders'.tr}: ${customerDeliveredOrdersCount ?? order.customer?.orderCount ?? 0})',
+                                            style: robotoRegular.copyWith(
+                                              fontSize: 10,
+                                              color: Theme.of(
+                                                context,
+                                              ).primaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
 
+                              // (isStore && customerDeliveredOrdersCount != null)
+                              //     ? Text(
+                              //         '${'previous_orders'.tr}: $customerDeliveredOrdersCount',
+                              //         style: robotoRegular.copyWith(
+                              //           fontSize: Dimensions.fontSizeSmall,
+                              //           fontWeight: FontWeight.bold,
+                              //         ),
+                              //       )
+                              //     : const SizedBox(),
+                              // const SizedBox(
+                              //   height: Dimensions.paddingSizeExtraSmall,
+                              // ),
                               Text(
                                 address!.address ?? '',
                                 style: robotoRegular.copyWith(
@@ -313,5 +373,19 @@ class InfoCardWidget extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildStars(double rating) {
+    List<Widget> stars = [];
+    for (int i = 0; i < 5; i++) {
+      stars.add(
+        Icon(
+          Icons.star,
+          color: i < rating.floor() ? Colors.green : Colors.grey[300],
+          size: 14,
+        ),
+      );
+    }
+    return stars;
   }
 }

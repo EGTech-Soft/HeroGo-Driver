@@ -1,7 +1,7 @@
 import 'package:tayer_delivery/features/order/controllers/order_controller.dart';
 import 'package:tayer_delivery/util/dimensions.dart';
 import 'package:tayer_delivery/common/widgets/custom_app_bar_widget.dart';
-import 'package:tayer_delivery/features/order/widgets/history_order_widget.dart';
+import 'package:tayer_delivery/features/order/widgets/completed_order_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -81,10 +81,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                 physics: const NeverScrollableScrollPhysics(),
                                 shrinkWrap: true,
                                 itemBuilder: (context, index) {
-                                  return HistoryOrderWidget(
+                                  return CompletedOrderWidget(
                                     orderModel: orderController
                                         .completedOrderList![index],
-                                    isRunning: false,
                                     index: index,
                                   );
                                 },

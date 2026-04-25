@@ -68,7 +68,7 @@ class HistoryOrderWidget extends StatelessWidget {
                 padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                 child: Row(
                   children: [
-                    Flexible(
+                    Expanded(
                       child: Column(
                         spacing: 15,
                         children: [
@@ -204,7 +204,7 @@ class HistoryOrderWidget extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Flexible(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -225,7 +225,6 @@ class HistoryOrderWidget extends StatelessWidget {
 
                               orderModel.deliveryAddress != null
                                   ? Container(
-                                      width: 110,
                                       decoration: BoxDecoration(
                                         color: Theme.of(
                                           context,
@@ -482,7 +481,7 @@ class HistoryOrderWidget extends StatelessWidget {
                                               ),
                                             ),
                                             Text(
-                                              '${(orderModel.orderAmount ?? 0)}  ${'currency_symbol'.tr}',
+                                              '${double.parse(orderModel.productPrice ?? '0').toInt()}  ${'currency_symbol'.tr}',
                                               style: robotoRegular.copyWith(
                                                 fontSize:
                                                     Dimensions.fontSizeLarge,

@@ -420,5 +420,12 @@
   "help_support": "Help & Support",
   "address": "Address",
   "email_us": "Email Us",
-  "InvalidPhoneNumberOrPassword": "Invalid Phone Number Or Password"
+  "InvalidPhoneNumberOrPassword": "Invalid Phone Number Or Password",
+  "rate_the_customer": "Rate the Customer",
+  "write_a_comment": "Write a comment",
+  "skip": "Skip",
+  "please_select_a_rating": "Please select a rating",
+  "warning": "Warning",
+  "piece": "piece",
+  "products": "products"
 }

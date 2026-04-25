@@ -7,12 +7,25 @@ import 'package:tayer_delivery/features/order/domain/models/order_cancellation_b
 import 'package:tayer_delivery/features/order/domain/models/order_details_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/update_status_body_model.dart';
+import 'package:tayer_delivery/features/order/domain/models/review_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/repositories/order_repository_interface.dart';
 import 'package:tayer_delivery/features/order/domain/services/order_service_interface.dart';
 
 class OrderService implements OrderServiceInterface {
   final OrderRepositoryInterface orderRepositoryInterface;
   OrderService({required this.orderRepositoryInterface});
+
+  @override
+  Future<ResponseModel> submitReview(ReviewBodyModel reviewBody) async {
+    Response response = await orderRepositoryInterface.submitReview(reviewBody);
+    ResponseModel responseModel;
+    if (response.statusCode == 200) {
+      responseModel = ResponseModel(true, response.body['message']);
+    } else {
+      responseModel = ResponseModel(false, response.statusText);
+    }
+    return responseModel;
+  }
 
   @override
   Future<List<CancellationData>?> getCancelReasons() async {

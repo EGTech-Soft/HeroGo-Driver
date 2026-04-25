@@ -8,6 +8,7 @@ import 'package:tayer_delivery/features/splash/controllers/splash_controller.dar
 import 'package:tayer_delivery/api/api_client.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_details_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
+import 'package:tayer_delivery/features/order/domain/models/review_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/update_status_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/ignore_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_cancellation_body.dart';
@@ -16,10 +17,28 @@ import 'package:tayer_delivery/util/app_constants.dart';
 import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:get/get.dart';
 import 'package:tayer_delivery/features/order/domain/services/order_service_interface.dart';
+import 'package:tayer_delivery/features/order/widgets/rating_dialog_widget.dart';
 
 class OrderController extends GetxController implements GetxService {
   final OrderServiceInterface orderServiceInterface;
   OrderController({required this.orderServiceInterface});
+
+  Future<ResponseModel> submitReview(ReviewBodyModel reviewBody) async {
+    _isLoading = true;
+    update();
+    ResponseModel responseModel = await orderServiceInterface.submitReview(
+      reviewBody,
+    );
+    if (responseModel.isSuccess) {
+      showCustomSnackBar(responseModel.message, isError: false);
+      Get.back();
+    } else {
+      showCustomSnackBar(responseModel.message, isError: true);
+    }
+    _isLoading = false;
+    update();
+    return responseModel;
+  }
 
   List<OrderModel>? _currentOrderList;
   List<OrderModel>? get currentOrderList => _currentOrderList;
@@ -257,6 +276,7 @@ class OrderController extends GetxController implements GetxService {
   }
 
   Future<void> getLatestOrders() async {
+    log("///////////////////////////////////");
     List<OrderModel>? latestOrderList = await orderServiceInterface
         .getLatestOrders();
     if (latestOrderList != null) {
@@ -291,14 +311,14 @@ class OrderController extends GetxController implements GetxService {
       orderId: currentOrder.id,
       status: status,
       reason: reason,
-      otp: status == AppConstants.delivered
-          // ||
-          //     (parcel! && status == AppConstants.pickedUp)
-          ? _otp
-          : null,
+      // otp: status == AppConstants.delivered
+      //     // ||
+      //     //     (parcel! && status == AppConstants.pickedUp)
+      //     ? _otp
+      //     : null,
     );
     log(
-      " status: $status , parcel: $parcel , otp: $_otp,AppConstants.pickedUp: ${AppConstants.pickedUp}",
+      "--0--status: $status , parcel: $parcel , otp: $_otp,AppConstants.pickedUp: ${AppConstants.pickedUp}",
     );
     log("updateStatusBody: ${updateStatusBody.otp}");
     ResponseModel responseModel = await orderServiceInterface.updateOrderStatus(
@@ -310,7 +330,7 @@ class OrderController extends GetxController implements GetxService {
       if (back) {
         Get.back();
       }
-      if (gotoDashboard) {
+      if (gotoDashboard && status != AppConstants.delivered) {
         Get.offAllNamed(RouteHelper.getInitialRoute(fromOrderDetails: true));
       }
       Get.find<ProfileController>().getProfile();
@@ -318,6 +338,21 @@ class OrderController extends GetxController implements GetxService {
       currentOrder.orderStatus = status;
 
       showCustomSnackBar("تم تحديث حالة الطلب بنجاح", isError: false);
+
+      if (status == AppConstants.delivered) {
+        Get.dialog(
+          RatingDialogWidget(
+            orderId: currentOrder.id,
+            userId: currentOrder.userId,
+            onDone: () {
+              Get.offAllNamed(
+                RouteHelper.getInitialRoute(fromOrderDetails: true),
+              );
+            },
+          ),
+          barrierDismissible: false,
+        );
+      }
     } else {
       showCustomSnackBar(responseModel.message, isError: true);
     }

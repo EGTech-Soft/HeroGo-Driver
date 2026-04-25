@@ -2,6 +2,7 @@ import 'package:tayer_delivery/features/order/controllers/order_controller.dart'
 import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
 import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
 import 'package:tayer_delivery/helper/price_converter_helper.dart';
+import 'package:tayer_delivery/util/app_constants.dart';
 import 'package:tayer_delivery/helper/route_helper.dart';
 import 'package:tayer_delivery/util/dimensions.dart';
 import 'package:tayer_delivery/util/images.dart';
@@ -86,13 +87,15 @@ class CollectMoneyDeliverySheetWidget extends StatelessWidget {
               onPressed: () {
 
                 if(verify!){
-                  Get.offAllNamed(RouteHelper.getInitialRoute());
+                  if(currentOrderModel.orderStatus != AppConstants.delivered) {
+                    Get.offAllNamed(RouteHelper.getInitialRoute());
+                  }
                 } else{
                   Get.find<OrderController>().updateOrderStatus(currentOrderModel, isSenderPay ? 'picked_up' : 'delivered', parcel: isParcel).then((success) {
                     if(success) {
                       Get.find<ProfileController>().getProfile();
                       Get.find<OrderController>().getCurrentOrders();
-                      if(!isSenderPay) {
+                      if(!isSenderPay && currentOrderModel.orderStatus != AppConstants.delivered) {
                         Get.offAllNamed(RouteHelper.getInitialRoute());
                       }
                     }

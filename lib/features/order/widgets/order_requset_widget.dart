@@ -430,7 +430,7 @@ class OrderRequestWidget extends StatelessWidget {
                                               ),
                                             ),
                                             Text(
-                                              '${(orderModel.orderAmount ?? 0).toInt()} ${'currency_symbol'.tr}',
+                                              '${(orderModel.deliveryCharge ?? 0).toInt()} ${'currency_symbol'.tr}',
                                               style: robotoMedium.copyWith(
                                                 fontSize:
                                                     Dimensions.fontSizeLarge,
@@ -473,7 +473,10 @@ class OrderRequestWidget extends StatelessWidget {
                                               ),
                                             ),
                                             Text(
-                                              '${(orderModel.productPrice ?? 0)}  ${'currency_symbol'.tr}',
+                                              // orderModel.orderType == 'delivery'
+                                              //     ? '${(orderModel.orderAmount ?? 0)}  ${'currency_symbol'.tr}'
+                                              //     :
+                                              '${double.parse(orderModel.productPrice ?? '0').toInt()}  ${'currency_symbol'.tr}',
                                               style: robotoRegular.copyWith(
                                                 fontSize:
                                                     Dimensions.fontSizeLarge,
@@ -561,7 +564,7 @@ class OrderRequestWidget extends StatelessWidget {
                                 barrierDismissible: false,
                               ),
                               style: TextButton.styleFrom(
-                                minimumSize: const Size(1170, 40),
+                                minimumSize: const Size(double.infinity, 40),
                                 padding: EdgeInsets.zero,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(

@@ -1,5 +1,6 @@
 import 'package:tayer_delivery/api/api_client.dart';
 import 'package:tayer_delivery/features/order/domain/models/ignore_model.dart';
+import 'package:tayer_delivery/features/order/domain/models/review_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/update_status_body_model.dart';
 import 'package:tayer_delivery/interface/repository_interface.dart';
 
@@ -12,4 +13,5 @@ abstract class OrderRepositoryInterface implements RepositoryInterface {
   Future<dynamic> acceptOrder(int? orderID);
   List<IgnoreModel> getIgnoreList();
   void setIgnoreList(List<IgnoreModel> ignoreList);
+  Future<dynamic> submitReview(ReviewBodyModel reviewBody);
 }

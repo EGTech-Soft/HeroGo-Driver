@@ -141,7 +141,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
             child: GetBuilder<OrderController>(
               builder: (orderController) {
                 OrderModel? controllerOrderModel = orderController.orderModel;
-
+                // log("controllerOrderModel: ${controllerOrderModel?.toJson()}");
                 bool restConfModel =
                     Get.find<SplashController>()
                         .configModel!
@@ -282,6 +282,23 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                               physics: const BouncingScrollPhysics(),
                               child: Column(
                                 children: [
+                                  // GestureDetector(
+                                  //   onTap: () {
+                                  //     // log(
+                                  //     //   "======otp=======${orderController.orderDetailsModel![0].orderDeliveryVerification}",
+                                  //     // );
+                                  //     // log(
+                                  //     //   "====00000===$showDeliveryConfirmImage ---- ${controllerOrderModel.orderStatus} && ${parcel} , ---showBottomView  ${showBottomView}",
+                                  //     // );
+                                  //     // log(
+                                  //     //   "======showSlider ${showSlider} ----- ${((accepted! && !(parcel ?? false) && (!(cod ?? false) || restConfModel || selfDelivery)) || processing! || confirmed!)}",
+                                  //     // );
+                                  //     // log(
+                                  //     //   "${(((cod ?? false) && accepted && !restConfModel && cancelPermission! && !selfDelivery) || ((parcel ?? false) && accepted && cancelPermission!))}",
+                                  //     // );
+                                  //   },
+                                  //   child: Text("=====OTP======="),
+                                  // ),
                                   Row(
                                     children: [
                                       Text(
@@ -339,7 +356,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                         width: Dimensions.paddingSizeExtraSmall,
                                       ),
                                       Text(
-                                        controllerOrderModel.moduleType!.tr,
+                                        controllerOrderModel.moduleType!.tr ==
+                                                "food"
+                                            ? "طعام"
+                                            : controllerOrderModel
+                                                  .moduleType!
+                                                  .tr,
                                         style: robotoMedium.copyWith(
                                           fontSize: Dimensions.fontSizeDefault,
                                           color: Theme.of(context).primaryColor,
@@ -500,6 +522,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                               height:
                                                   Dimensions.paddingSizeLarge,
                                             ),
+
                                             RichText(
                                               textAlign: TextAlign.start,
                                               text: TextSpan(
@@ -689,6 +712,20 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                       ),
                                     ),
                                     order: controllerOrderModel,
+                                    customerDeliveredOrdersCount:
+                                        controllerOrderModel
+                                            .customerDeliveredOrdersCount,
+                                    customerReview:
+                                        controllerOrderModel.customerReview ??
+                                        (orderController.orderDetailsModel !=
+                                                    null &&
+                                                orderController
+                                                    .orderDetailsModel!
+                                                    .isNotEmpty
+                                            ? orderController
+                                                  .orderDetailsModel![0]
+                                                  .customerReview
+                                            : null),
                                   ),
                                   const SizedBox(
                                     height: Dimensions.paddingSizeLarge,
@@ -1040,28 +1077,33 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                   const SizedBox(
                                     height: Dimensions.paddingSizeExtraLarge,
                                   ),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '${'order_price'.tr}:',
-                                        style: robotoRegular.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: Dimensions.fontSizeDefault,
-                                        ),
-                                      ),
-                                      Text(
-                                        PriceConverterHelper.convertPrice(
-                                          controllerOrderModel.orderAmount,
-                                        ),
-                                        style: robotoRegular.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: Dimensions.fontSizeDefault,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  controllerOrderModel.orderType == 'parcel'
+                                      ? Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              '${'order_price'.tr}:',
+                                              style: robotoRegular.copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize:
+                                                    Dimensions.fontSizeDefault,
+                                              ),
+                                            ),
+                                            Text(
+                                              "${controllerOrderModel.productPrice}",
+                                              // PriceConverterHelper.convertPrice(
+                                              //   controllerOrderModel.productPrice,
+                                              // ),
+                                              style: robotoRegular.copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize:
+                                                    Dimensions.fontSizeDefault,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : SizedBox.shrink(),
                                   !parcel
                                       ? Row(
                                           mainAxisAlignment:
@@ -1737,6 +1779,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                             .orderDetailsModel![0]
                                             .orderDeliveryVerification ??
                                         false) {
+                                      log(
+                                        "======otp2=======${orderController.orderDetailsModel![0].orderDeliveryVerification}",
+                                      );
                                       Get.find<NotificationController>()
                                           .sendDeliveredNotification(
                                             controllerOrderModel.id,
@@ -1872,414 +1917,366 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                         ),
                                       )
                                     : showSlider
-                                    ? ((cod &&
-                                                  accepted &&
-                                                  !restConfModel &&
-                                                  cancelPermission! &&
-                                                  !selfDelivery) ||
-                                              (parcel &&
-                                                  accepted &&
-                                                  cancelPermission!))
-                                          ? Row(
-                                              children: [
-                                                Expanded(
-                                                  child: TextButton(
-                                                    onPressed: () {
-                                                      orderController
-                                                          .setOrderCancelReason(
-                                                            '',
-                                                          );
-                                                      Get.dialog(
-                                                        CancellationDialogueWidget(
-                                                          orderId:
-                                                              widget.orderId,
-                                                        ),
-                                                      );
-                                                    },
-                                                    style: TextButton.styleFrom(
-                                                      minimumSize: const Size(
-                                                        1170,
-                                                        40,
-                                                      ),
-                                                      padding: EdgeInsets.zero,
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              Dimensions
-                                                                  .radiusSmall,
-                                                            ),
-                                                        side: BorderSide(
-                                                          width: 1,
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .textTheme
-                                                                  .bodyLarge!
-                                                                  .color!,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    child: Text(
-                                                      'cancel'.tr,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: robotoRegular
-                                                          .copyWith(
-                                                            color:
-                                                                Theme.of(
-                                                                      context,
-                                                                    )
-                                                                    .textTheme
-                                                                    .bodyLarge!
-                                                                    .color,
-                                                            fontSize: Dimensions
-                                                                .fontSizeLarge,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(
-                                                  width: Dimensions
-                                                      .paddingSizeSmall,
-                                                ),
-                                                Expanded(
-                                                  child: CustomButtonWidget(
-                                                    buttonText: 'confirm'.tr,
-                                                    height: 40,
-                                                    onPressed: () {
-                                                      Get.dialog(
-                                                        ConfirmationDialogWidget(
-                                                          icon: Images.warning,
-                                                          title:
-                                                              'are_you_sure_to_confirm'
-                                                                  .tr,
-                                                          description: parcel!
-                                                              ? 'you_want_to_confirm_this_delivery'
-                                                                    .tr
-                                                              : 'you_want_to_confirm_this_order'
-                                                                    .tr,
-                                                          onYesPressed: () {
-                                                            if ((orderController
-                                                                        .orderDetailsModel![0]
-                                                                        .orderDeliveryVerification ??
-                                                                    false ||
-                                                                        cod!) &&
-                                                                !parcel!) {
-                                                              orderController.updateOrderStatus(
-                                                                controllerOrderModel,
-                                                                parcel
-                                                                    ? AppConstants
-                                                                          .handover
-                                                                    : AppConstants
-                                                                          .confirmed,
-                                                                back:
-                                                                    widget
-                                                                        .fromLocationScreen
-                                                                    ? false
-                                                                    : true,
-                                                                gotoDashboard:
-                                                                    widget
-                                                                        .fromLocationScreen
-                                                                    ? true
-                                                                    : false,
-                                                              );
-                                                            } else if (parcel! &&
-                                                                cod! &&
-                                                                controllerOrderModel
-                                                                        .chargePayer !=
-                                                                    'sender') {
-                                                              orderController
-                                                                  .updateOrderStatus(
-                                                                    controllerOrderModel,
-                                                                    AppConstants
-                                                                        .handover,
-                                                                  );
-                                                            } else if (parcel &&
-                                                                controllerOrderModel
-                                                                        .chargePayer ==
-                                                                    'sender' &&
-                                                                cod!) {
-                                                              orderController
-                                                                  .updateOrderStatus(
-                                                                    controllerOrderModel,
-                                                                    AppConstants
-                                                                        .handover,
-                                                                  );
-                                                            }
-                                                          },
-                                                        ),
-                                                        barrierDismissible:
-                                                            false,
-                                                      );
-                                                    },
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          : SliderButton(
-                                              action: () {
-                                                String? status =
-                                                    controllerOrderModel
-                                                        .orderStatus;
-                                                bool isParcel =
-                                                    controllerOrderModel
-                                                        .orderType ==
-                                                    'parcel';
-                                                log(
-                                                  "================== cod: $cod, status: $status, restConfModel: $restConfModel, selfDelivery: $selfDelivery",
+                                    ?
+                                      // ((cod &&
+                                      //               accepted &&
+                                      //               !restConfModel &&
+                                      //               cancelPermission! &&
+                                      //               !selfDelivery) ||
+                                      //           (parcel &&
+                                      //               accepted &&
+                                      //               cancelPermission!))
+                                      //       ? Row(
+                                      //           children: [
+                                      //             Expanded(
+                                      //               child: TextButton(
+                                      //                 onPressed: () {
+                                      //                   orderController
+                                      //                       .setOrderCancelReason(
+                                      //                         '',
+                                      //                       );
+                                      //                   Get.dialog(
+                                      //                     CancellationDialogueWidget(
+                                      //                       orderId:
+                                      //                           widget.orderId,
+                                      //                     ),
+                                      //                   );
+                                      //                 },
+                                      //                 style: TextButton.styleFrom(
+                                      //                   minimumSize: const Size(
+                                      //                     1170,
+                                      //                     40,
+                                      //                   ),
+                                      //                   padding: EdgeInsets.zero,
+                                      //                   shape: RoundedRectangleBorder(
+                                      //                     borderRadius:
+                                      //                         BorderRadius.circular(
+                                      //                           Dimensions
+                                      //                               .radiusSmall,
+                                      //                         ),
+                                      //                     side: BorderSide(
+                                      //                       width: 1,
+                                      //                       color:
+                                      //                           Theme.of(context)
+                                      //                               .textTheme
+                                      //                               .bodyLarge!
+                                      //                               .color!,
+                                      //                     ),
+                                      //                   ),
+                                      //                 ),
+                                      //                 child: Text(
+                                      //                   'cancel'.tr,
+                                      //                   textAlign:
+                                      //                       TextAlign.center,
+                                      //                   style: robotoRegular
+                                      //                       .copyWith(
+                                      //                         color:
+                                      //                             Theme.of(
+                                      //                                   context,
+                                      //                                 )
+                                      //                                 .textTheme
+                                      //                                 .bodyLarge!
+                                      //                                 .color,
+                                      //                         fontSize: Dimensions
+                                      //                             .fontSizeLarge,
+                                      //                       ),
+                                      //                 ),
+                                      //               ),
+                                      //             ),
+                                      //             const SizedBox(
+                                      //               width: Dimensions
+                                      //                   .paddingSizeSmall,
+                                      //             ),
+                                      //             Expanded(
+                                      //               child: CustomButtonWidget(
+                                      //                 buttonText: 'confirm'.tr,
+                                      //                 height: 40,
+                                      //                 onPressed: () {
+                                      //                   Get.dialog(
+                                      //                     ConfirmationDialogWidget(
+                                      //                       icon: Images.warning,
+                                      //                       title:
+                                      //                           'are_you_sure_to_confirm'
+                                      //                               .tr,
+                                      //                       description: parcel!
+                                      //                           ? 'you_want_to_confirm_this_delivery'
+                                      //                                 .tr
+                                      //                           : 'you_want_to_confirm_this_order'
+                                      //                                 .tr,
+                                      //                       onYesPressed: () {
+                                      //                         if ((orderController
+                                      //                                     .orderDetailsModel![0]
+                                      //                                     .orderDeliveryVerification ??
+                                      //                                 false ||
+                                      //                                     cod!) &&
+                                      //                             !parcel!) {
+                                      //                           orderController.updateOrderStatus(
+                                      //                             controllerOrderModel,
+                                      //                             parcel
+                                      //                                 ? AppConstants
+                                      //                                       .handover
+                                      //                                 : AppConstants
+                                      //                                       .confirmed,
+                                      //                             back:
+                                      //                                 widget
+                                      //                                     .fromLocationScreen
+                                      //                                 ? false
+                                      //                                 : true,
+                                      //                             gotoDashboard:
+                                      //                                 widget
+                                      //                                     .fromLocationScreen
+                                      //                                 ? true
+                                      //                                 : false,
+                                      //                           );
+                                      //                         } else if (parcel! &&
+                                      //                             cod! &&
+                                      //                             controllerOrderModel
+                                      //                                     .chargePayer !=
+                                      //                                 'sender') {
+                                      //                           orderController
+                                      //                               .updateOrderStatus(
+                                      //                                 controllerOrderModel,
+                                      //                                 AppConstants
+                                      //                                     .handover,
+                                      //                               );
+                                      //                         } else if (parcel &&
+                                      //                             controllerOrderModel
+                                      //                                     .chargePayer ==
+                                      //                                 'sender' &&
+                                      //                             cod!) {
+                                      //                           orderController
+                                      //                               .updateOrderStatus(
+                                      //                                 controllerOrderModel,
+                                      //                                 AppConstants
+                                      //                                     .handover,
+                                      //                               );
+                                      //                         }
+                                      //                       },
+                                      //                     ),
+                                      //                     barrierDismissible:
+                                      //                         false,
+                                      //                   );
+                                      //                 },
+                                      //               ),
+                                      //             ),
+                                      //           ],
+                                      //         )
+                                      //       :
+                                      SliderButton(
+                                        action: () {
+                                          log("------------");
+                                          String? status =
+                                              controllerOrderModel.orderStatus;
+                                          bool isParcel =
+                                              controllerOrderModel.orderType ==
+                                              'parcel';
+                                          log(
+                                            "================== cod: $cod, status: $status, restConfModel: $restConfModel, selfDelivery: $selfDelivery",
+                                          );
+                                          log(
+                                            "isParcel: $isParcel,chargePayer: ${controllerOrderModel.chargePayer}",
+                                          );
+                                          // if (((cod ?? false) &&
+                                          //         status ==
+                                          //             AppConstants.accepted &&
+                                          //         !restConfModel &&
+                                          //         !selfDelivery) ||
+                                          //     (isParcel &&
+                                          //         status ==
+                                          //             AppConstants.accepted)) {
+                                          //   if (orderController.isLoading) {
+                                          //     orderController.initLoading();
+                                          //   }
+                                          //   Get.dialog(
+                                          //     ConfirmationDialogWidget(
+                                          //       icon: Images.warning,
+                                          //       title: 'are_you_sure_to_confirm'
+                                          //           .tr,
+                                          //       description: isParcel
+                                          //           ? 'you_want_to_confirm_this_delivery'
+                                          //                 .tr
+                                          //           : 'you_want_to_confirm_this_order'
+                                          //                 .tr,
+                                          //       onYesPressed: () {
+                                          //         orderController.updateOrderStatus(
+                                          //           controllerOrderModel,
+                                          //           isParcel
+                                          //               ? AppConstants.handover
+                                          //               : AppConstants
+                                          //                     .confirmed,
+                                          //           back:
+                                          //               widget
+                                          //                   .fromLocationScreen
+                                          //               ? false
+                                          //               : true,
+                                          //           gotoDashboard:
+                                          //               widget
+                                          //                   .fromLocationScreen
+                                          //               ? true
+                                          //               : false,
+                                          //         );
+                                          //       },
+                                          //     ),
+                                          //     barrierDismissible: false,
+                                          //   );
+                                          // } else
+                                          if (status == AppConstants.pickedUp) {
+                                            // if (!isParcel)
+                                            {
+                                              log(
+                                                "000000000000000000000000000",
+                                              );
+                                              bool needsVerification =
+                                                  (orderController
+                                                          .orderDetailsModel
+                                                          ?.isNotEmpty ??
+                                                      false) &&
+                                                  (orderController
+                                                          .orderDetailsModel![0]
+                                                          .orderDeliveryVerification ??
+                                                      false);
+                                              {
+                                                orderController.updateOrderStatus(
+                                                  controllerOrderModel,
+                                                  AppConstants.delivered,
+                                                  back:
+                                                      widget.fromLocationScreen
+                                                      ? false
+                                                      : true,
+                                                  gotoDashboard:
+                                                      widget.fromLocationScreen
+                                                      ? true
+                                                      : false,
                                                 );
-                                                if (((cod ?? false) &&
-                                                        status ==
-                                                            AppConstants
-                                                                .accepted &&
-                                                        !restConfModel &&
-                                                        !selfDelivery) ||
-                                                    (isParcel &&
-                                                        status ==
-                                                            AppConstants
-                                                                .accepted)) {
-                                                  if (orderController
-                                                      .isLoading) {
-                                                    orderController
-                                                        .initLoading();
-                                                  }
-                                                  Get.dialog(
-                                                    ConfirmationDialogWidget(
-                                                      icon: Images.warning,
-                                                      title:
-                                                          'are_you_sure_to_confirm'
-                                                              .tr,
-                                                      description: isParcel
-                                                          ? 'you_want_to_confirm_this_delivery'
-                                                                .tr
-                                                          : 'you_want_to_confirm_this_order'
-                                                                .tr,
-                                                      onYesPressed: () {
-                                                        orderController.updateOrderStatus(
-                                                          controllerOrderModel,
-                                                          isParcel
-                                                              ? AppConstants
-                                                                    .handover
-                                                              : AppConstants
-                                                                    .confirmed,
-                                                          back:
-                                                              widget
-                                                                  .fromLocationScreen
-                                                              ? false
-                                                              : true,
-                                                          gotoDashboard:
-                                                              widget
-                                                                  .fromLocationScreen
-                                                              ? true
-                                                              : false,
-                                                        );
-                                                      },
-                                                    ),
-                                                    barrierDismissible: false,
-                                                  );
-                                                } else if (status ==
-                                                    AppConstants.pickedUp) {
-                                                  if (isParcel &&
-                                                      controllerOrderModel
-                                                              .chargePayer !=
-                                                          'sender') {
-                                                    Get.bottomSheet(
-                                                      VerifyDeliverySheetWidget(
-                                                        currentOrderModel:
-                                                            controllerOrderModel,
-                                                        verify: true,
-                                                        orderAmount:
-                                                            controllerOrderModel
-                                                                .orderAmount,
-                                                        cod: cod,
-                                                        isSenderPay: false,
-                                                        isParcel: isParcel,
-                                                        isPickupStage: false,
-                                                      ),
-                                                      isScrollControlled: true,
-                                                    );
-                                                  } else if (isParcel &&
-                                                      controllerOrderModel
-                                                              .chargePayer ==
-                                                          'sender') {
-                                                    Get.bottomSheet(
-                                                      VerifyDeliverySheetWidget(
-                                                        currentOrderModel:
-                                                            controllerOrderModel,
-                                                        verify: true,
-                                                        orderAmount:
-                                                            controllerOrderModel
-                                                                .orderAmount,
-                                                        cod: true,
-                                                        isSenderPay: true,
-                                                        isParcel: isParcel,
-                                                        isPickupStage: false,
-                                                      ),
-                                                      isScrollControlled: true,
-                                                    );
-                                                  } else if (!isParcel) {
-                                                    bool needsVerification =
-                                                        (orderController
-                                                                .orderDetailsModel
-                                                                ?.isNotEmpty ??
-                                                            false) &&
-                                                        (orderController
-                                                                .orderDetailsModel![0]
-                                                                .orderDeliveryVerification ??
-                                                            false);
-                                                    if (needsVerification ||
-                                                        (cod ?? false)) {
-                                                      Get.bottomSheet(
-                                                        VerifyDeliverySheetWidget(
-                                                          currentOrderModel:
-                                                              controllerOrderModel,
-                                                          verify:
-                                                              needsVerification,
-                                                          orderAmount:
-                                                              controllerOrderModel
-                                                                  .orderAmount,
-                                                          cod: cod,
-                                                        ),
-                                                        isScrollControlled:
-                                                            true,
-                                                      );
-                                                    } else {
-                                                      orderController.updateOrderStatus(
-                                                        controllerOrderModel,
-                                                        AppConstants.delivered,
-                                                        back:
-                                                            widget
-                                                                .fromLocationScreen
-                                                            ? false
-                                                            : true,
-                                                        gotoDashboard:
-                                                            widget
-                                                                .fromLocationScreen
-                                                            ? true
-                                                            : false,
-                                                      );
-                                                    }
-                                                  }
-                                                } else if (status ==
-                                                    AppConstants.handover) {
-                                                  log(
-                                                    "=====111============active=${Get.find<ProfileController>().profileModel?.active} , isParcel=$isParcel",
-                                                  );
-                                                  if (Get.find<
-                                                            ProfileController
-                                                          >()
-                                                          .profileModel
-                                                          ?.active ==
-                                                      1) {
-                                                    if (isParcel) {
-                                                      Get.bottomSheet(
-                                                        VerifyDeliverySheetWidget(
-                                                          currentOrderModel:
-                                                              controllerOrderModel,
-                                                          verify: true,
-                                                          orderAmount:
-                                                              controllerOrderModel
-                                                                  .orderAmount,
-                                                          cod: cod,
-                                                          isSenderPay:
-                                                              controllerOrderModel
-                                                                  .chargePayer ==
-                                                              'sender',
-                                                          isParcel: isParcel,
-                                                          isPickupStage: true,
-                                                        ),
-                                                        isScrollControlled:
-                                                            true,
-                                                      );
-                                                    } else {
-                                                      // log(
-                                                      //   "=====222===========fromLocationScreen=${widget.fromLocationScreen},pickedUp=${AppConstants.pickedUp},controllerOrderModel=${controllerOrderModel.toJson()}",
-                                                      // );
-                                                      orderController.updateOrderStatus(
-                                                        controllerOrderModel,
-                                                        AppConstants.pickedUp,
-                                                        back:
-                                                            widget
-                                                                .fromLocationScreen
-                                                            ? false
-                                                            : true,
-                                                        gotoDashboard:
-                                                            widget
-                                                                .fromLocationScreen
-                                                            ? true
-                                                            : false,
-                                                      );
-                                                    }
-                                                  } else {
-                                                    showCustomSnackBar(
-                                                      'make_yourself_online_first'
-                                                          .tr,
-                                                    );
-                                                  }
-                                                } else {
-                                                  log(
-                                                    "=====000============= cod: $cod, status: $status, restConfModel: $restConfModel, selfDelivery: $selfDelivery",
-                                                  );
-                                                }
-                                              },
-                                              label: Text(
-                                                (parcel && accepted)
-                                                    ? 'swipe_to_confirm_delivery'
+                                              }
+                                            }
+                                          } else if (status ==
+                                                  AppConstants.handover ||
+                                              (((cod ?? false) &&
+                                                      status ==
+                                                          AppConstants
+                                                              .accepted &&
+                                                      !restConfModel &&
+                                                      !selfDelivery) ||
+                                                  (isParcel &&
+                                                      status ==
+                                                          AppConstants
+                                                              .accepted))) {
+                                            log(
+                                              "=====111============active=${Get.find<ProfileController>().profileModel?.active} , isParcel=$isParcel",
+                                            );
+                                            if (Get.find<ProfileController>()
+                                                    .profileModel
+                                                    ?.active ==
+                                                1) {
+                                              // if (isParcel) {
+                                              //   Get.bottomSheet(
+                                              //     VerifyDeliverySheetWidget(
+                                              //       currentOrderModel:
+                                              //           controllerOrderModel,
+                                              //       verify: true,
+                                              //       orderAmount:
+                                              //           controllerOrderModel
+                                              //               .orderAmount,
+                                              //       cod: cod,
+                                              //       isSenderPay:
+                                              //           controllerOrderModel
+                                              //               .chargePayer ==
+                                              //           'sender',
+                                              //       isParcel: isParcel,
+                                              //       isPickupStage: true,
+                                              //     ),
+                                              //     isScrollControlled:
+                                              //         true,
+                                              //   );
+                                              // } else
+                                              {
+                                                // log(
+                                                //   "=====222===========fromLocationScreen=${widget.fromLocationScreen},pickedUp=${AppConstants.pickedUp},controllerOrderModel=${controllerOrderModel.toJson()}",
+                                                // );
+                                                orderController.updateOrderStatus(
+                                                  controllerOrderModel,
+                                                  AppConstants.pickedUp,
+                                                  back:
+                                                      widget.fromLocationScreen
+                                                      ? false
+                                                      : true,
+                                                  gotoDashboard:
+                                                      widget.fromLocationScreen
+                                                      ? true
+                                                      : false,
+                                                );
+                                              }
+                                            } else {
+                                              log("llllllllll");
+                                              showCustomSnackBar(
+                                                'make_yourself_online_first'.tr,
+                                              );
+                                            }
+                                          } else {
+                                            log(
+                                              "=====000============= cod: $cod, status: $status, restConfModel: $restConfModel, selfDelivery: $selfDelivery",
+                                            );
+                                          }
+                                        },
+                                        label: Text(
+                                          (parcel && accepted)
+                                              ? 'swipe_to_pick_up_parcel'.tr
+                                              // 'swipe_to_confirm_delivery'.tr
+                                              : (cod &&
+                                                    accepted &&
+                                                    !restConfModel &&
+                                                    !selfDelivery)
+                                              ? 'swipe_to_pick_up_parcel'.tr
+                                              //  'swipe_to_confirm_order'.tr
+                                              : pickedUp!
+                                              ? parcel
+                                                    ? 'swipe_to_deliver_parcel'
                                                           .tr
-                                                    : (cod &&
-                                                          accepted &&
-                                                          !restConfModel &&
-                                                          !selfDelivery)
-                                                    ? 'swipe_to_confirm_order'
+                                                    : 'swipe_to_deliver_order'
                                                           .tr
-                                                    : pickedUp!
-                                                    ? parcel
-                                                          ? 'swipe_to_deliver_parcel'
-                                                                .tr
-                                                          : 'swipe_to_deliver_order'
-                                                                .tr
-                                                    : handover!
-                                                    ? parcel
-                                                          ? 'swipe_to_pick_up_parcel'
-                                                                .tr
-                                                          : 'swipe_to_pick_up_order'
-                                                                .tr
-                                                    : '',
-                                                style: robotoMedium.copyWith(
-                                                  fontSize:
-                                                      Dimensions.fontSizeLarge,
-                                                  color: Theme.of(
-                                                    context,
-                                                  ).primaryColor,
-                                                ),
-                                              ),
-                                              dismissThresholds: 0.5,
-                                              dismissible: false,
-                                              shimmer: true,
-                                              width: 1170,
-                                              height: 60,
-                                              buttonSize: 50,
-                                              radius: 10,
-                                              icon: Center(
-                                                child: Icon(
-                                                  Icons.double_arrow_sharp,
-                                                  color: Colors.white,
-                                                  size: 20.0,
-                                                ),
-                                              ),
-                                              isLtr: true,
-                                              boxShadow: const BoxShadow(
-                                                blurRadius: 0,
-                                              ),
-                                              buttonColor: Theme.of(
-                                                context,
-                                              ).primaryColor,
-                                              backgroundColor: const Color(
-                                                0xffF4F7FC,
-                                              ),
-                                              baseColor: Theme.of(
-                                                context,
-                                              ).primaryColor,
-                                            )
+                                              : handover!
+                                              ? parcel
+                                                    ? 'swipe_to_pick_up_parcel'
+                                                          .tr
+                                                    : 'swipe_to_pick_up_order'
+                                                          .tr
+                                              : '',
+                                          style: robotoMedium.copyWith(
+                                            fontSize: Dimensions.fontSizeLarge,
+                                            color: Theme.of(
+                                              context,
+                                            ).primaryColor,
+                                          ),
+                                        ),
+                                        dismissThresholds: 0.5,
+                                        dismissible: false,
+                                        shimmer: true,
+                                        width: 1170,
+                                        height: 60,
+                                        buttonSize: 50,
+                                        radius: 10,
+                                        icon: Center(
+                                          child: Icon(
+                                            Icons.double_arrow_sharp,
+                                            color: Colors.white,
+                                            size: 20.0,
+                                          ),
+                                        ),
+                                        isLtr: true,
+                                        boxShadow: const BoxShadow(
+                                          blurRadius: 0,
+                                        ),
+                                        buttonColor: Theme.of(
+                                          context,
+                                        ).primaryColor,
+                                        backgroundColor: const Color(
+                                          0xffF4F7FC,
+                                        ),
+                                        baseColor: Theme.of(
+                                          context,
+                                        ).primaryColor,
+                                      )
                                     : const SizedBox()
                               : const SizedBox(),
                         ],

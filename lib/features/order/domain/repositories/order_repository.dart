@@ -10,6 +10,7 @@ import 'package:tayer_delivery/features/order/domain/models/order_cancellation_b
 import 'package:tayer_delivery/features/order/domain/models/order_details_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/update_status_body_model.dart';
+import 'package:tayer_delivery/features/order/domain/models/review_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/repositories/order_repository_interface.dart';
 import 'package:tayer_delivery/util/app_constants.dart';
 
@@ -17,6 +18,23 @@ class OrderRepository implements OrderRepositoryInterface {
   final ApiClient apiClient;
   final SharedPreferences sharedPreferences;
   OrderRepository({required this.apiClient, required this.sharedPreferences});
+
+  @override
+  Future<Response> submitReview(ReviewBodyModel reviewBody) async {
+    reviewBody.token = _getUserToken();
+
+    try {
+      Response response = await apiClient.postData(
+        AppConstants.submitReviewUri,
+        reviewBody.toJson(),
+      );
+      log("=================submitReview2: ${response.body}");
+      return response;
+    } catch (e) {
+      log("=================submitReview : ${e.toString()}");
+      return Response(statusCode: 500, statusText: e.toString());
+    }
+  }
 
   @override
   Future<List<CancellationData>?> getCancelReasons() async {
@@ -123,6 +141,9 @@ class OrderRepository implements OrderRepositoryInterface {
 
   @override
   Future<List<OrderDetailsModel>?> getOrderDetails(int? orderID) async {
+    log(
+      "================ orderDetailsModel: ${AppConstants.orderDetailsUri}${_getUserToken()}&order_id=$orderID",
+    );
     List<OrderDetailsModel>? orderDetailsModel;
     Response response = await apiClient.getData(
       '${AppConstants.orderDetailsUri}${_getUserToken()}&order_id=$orderID',
@@ -149,8 +170,10 @@ class OrderRepository implements OrderRepositoryInterface {
     if (response.statusCode == 200) {
       responseModel = ResponseModel(true, response.body['message']);
     } else {
+      log("  statusText: ${response.statusText}");
       responseModel = ResponseModel(false, response.statusText);
     }
+    log(" responseModel: ${response.body}");
     return responseModel;
   }
 

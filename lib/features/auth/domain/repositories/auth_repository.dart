@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,22 +19,41 @@ class AuthRepository implements AuthRepositoryInterface {
 
   @override
   Future<Response> login(String phone, String password) async {
-    return await apiClient.postData(AppConstants.loginUri, {"phone": phone, "password": password}, handleError: false);
+    try {
+      return await apiClient.postData(AppConstants.loginUri, {
+        "phone": phone,
+        "password": password,
+      }, handleError: false);
+    } catch (e) {
+      log('Error logging in: $e');
+      return Response(statusCode: 500, body: {'message': e.toString()});
+    }
   }
 
   @override
-  Future<bool> registerDeliveryMan(DeliveryManBodyModel deliveryManBody, List<MultipartBody> multiParts) async {
-    Response response = await apiClient.postMultipartData(AppConstants.dmRegisterUri, deliveryManBody.toJson(), multiParts);
+  Future<bool> registerDeliveryMan(
+    DeliveryManBodyModel deliveryManBody,
+    List<MultipartBody> multiParts,
+  ) async {
+    Response response = await apiClient.postMultipartData(
+      AppConstants.dmRegisterUri,
+      deliveryManBody.toJson(),
+      multiParts,
+    );
     return (response.statusCode == 200);
   }
 
   @override
   Future<List<CarTypeModel>?> getList() async {
     List<CarTypeModel>? vehicles;
-    Response response = await apiClient.getData(AppConstants.getCarType);  //vehiclesUri
-    if(response.statusCode == 200) {
+    Response response = await apiClient.getData(
+      AppConstants.getCarType,
+    ); //vehiclesUri
+    if (response.statusCode == 200) {
       vehicles = [];
-      response.body.forEach((nameAr) => vehicles!.add(CarTypeModel.fromJson(nameAr)));
+      response.body.forEach(
+        (nameAr) => vehicles!.add(CarTypeModel.fromJson(nameAr)),
+      );
     }
     return vehicles;
   }
@@ -41,28 +62,44 @@ class AuthRepository implements AuthRepositoryInterface {
   Future<Response> updateToken() async {
     String? deviceToken;
     if (GetPlatform.isIOS) {
-      FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
-      NotificationSettings settings = await FirebaseMessaging.instance.requestPermission(
-        alert: true, announcement: false, badge: true, carPlay: false,
-        criticalAlert: false, provisional: false, sound: true,
+      FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
       );
-      if(settings.authorizationStatus == AuthorizationStatus.authorized) {
+      NotificationSettings settings = await FirebaseMessaging.instance
+          .requestPermission(
+            alert: true,
+            announcement: false,
+            badge: true,
+            carPlay: false,
+            criticalAlert: false,
+            provisional: false,
+            sound: true,
+          );
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
         deviceToken = await _saveDeviceToken();
       }
-    }else {
+    } else {
       deviceToken = await _saveDeviceToken();
     }
-    if(!GetPlatform.isWeb) {
+    if (!GetPlatform.isWeb) {
       FirebaseMessaging.instance.subscribeToTopic(AppConstants.topic);
-      FirebaseMessaging.instance.subscribeToTopic(sharedPreferences.getString(AppConstants.zoneTopic)!);
+      FirebaseMessaging.instance.subscribeToTopic(
+        sharedPreferences.getString(AppConstants.zoneTopic)!,
+      );
     }
     String token = await getUserToken();
-    return await apiClient.postData(AppConstants.tokenUri, {"_method": "put", "token": token, "fcm_token": deviceToken}, handleError: false);
+    return await apiClient.postData(AppConstants.tokenUri, {
+      "_method": "put",
+      "token": token,
+      "fcm_token": deviceToken,
+    }, handleError: false);
   }
 
   Future<String?> _saveDeviceToken() async {
     String? deviceToken = '';
-    if(!GetPlatform.isWeb) {
+    if (!GetPlatform.isWeb) {
       deviceToken = (await FirebaseMessaging.instance.getToken())!;
     }
     debugPrint('----Device Token----- $deviceToken');
@@ -72,26 +109,29 @@ class AuthRepository implements AuthRepositoryInterface {
   @override
   Future<bool> saveUserToken(String token, String zoneTopic) async {
     apiClient.token = token;
-    apiClient.updateHeader(token, sharedPreferences.getString(AppConstants.languageCode));
+    apiClient.updateHeader(
+      token,
+      sharedPreferences.getString(AppConstants.languageCode),
+    );
     sharedPreferences.setString(AppConstants.zoneTopic, zoneTopic);
 
     return await sharedPreferences.setString(AppConstants.token, token);
   }
 
   @override
-Future<String> getUserToken() async {
-  String? token = sharedPreferences.getString(AppConstants.token);
+  Future<String> getUserToken() async {
+    String? token = sharedPreferences.getString(AppConstants.token);
 
-  if (token == null || token.isEmpty) {
-    token = await FirebaseMessaging.instance.getToken();
+    if (token == null || token.isEmpty) {
+      token = await FirebaseMessaging.instance.getToken();
 
-    if (token != null) {
-      await sharedPreferences.setString(AppConstants.token, token);
+      if (token != null) {
+        await sharedPreferences.setString(AppConstants.token, token);
+      }
     }
-  }
 
-  return token ?? "";
-}
+    return token ?? "";
+  }
 
   @override
   bool isLoggedIn() {
@@ -100,11 +140,17 @@ Future<String> getUserToken() async {
 
   @override
   Future<bool> clearSharedData() async {
-    if(!GetPlatform.isWeb) {
+    if (!GetPlatform.isWeb) {
       await FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.topic);
-      FirebaseMessaging.instance.unsubscribeFromTopic(sharedPreferences.getString(AppConstants.zoneTopic)!);
+      FirebaseMessaging.instance.unsubscribeFromTopic(
+        sharedPreferences.getString(AppConstants.zoneTopic)!,
+      );
       String token = await getUserToken();
-      apiClient.postData(AppConstants.tokenUri, {"_method": "put", "token": token, "fcm_token": token}, handleError: false);
+      apiClient.postData(AppConstants.tokenUri, {
+        "_method": "put",
+        "token": token,
+        "fcm_token": token,
+      }, handleError: false);
     }
     await sharedPreferences.remove(AppConstants.token);
     await sharedPreferences.setStringList(AppConstants.ignoreList, []);
@@ -114,11 +160,18 @@ Future<String> getUserToken() async {
   }
 
   @override
-  Future<void> saveUserNumberAndPassword(String number, String password, String countryCode) async {
+  Future<void> saveUserNumberAndPassword(
+    String number,
+    String password,
+    String countryCode,
+  ) async {
     try {
       await sharedPreferences.setString(AppConstants.userPassword, password);
       await sharedPreferences.setString(AppConstants.userNumber, number);
-      await sharedPreferences.setString(AppConstants.userCountryCode, countryCode);
+      await sharedPreferences.setString(
+        AppConstants.userCountryCode,
+        countryCode,
+      );
     } catch (e) {
       rethrow;
     }
@@ -146,12 +199,14 @@ Future<String> getUserToken() async {
 
   @override
   void setNotificationActive(bool isActive) {
-    if(isActive) {
+    if (isActive) {
       updateToken();
-    }else {
-      if(!GetPlatform.isWeb) {
+    } else {
+      if (!GetPlatform.isWeb) {
         FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.topic);
-        FirebaseMessaging.instance.unsubscribeFromTopic(sharedPreferences.getString(AppConstants.zoneTopic)!);
+        FirebaseMessaging.instance.unsubscribeFromTopic(
+          sharedPreferences.getString(AppConstants.zoneTopic)!,
+        );
       }
     }
     sharedPreferences.setBool(AppConstants.notification, isActive);
@@ -189,17 +244,23 @@ Future<String> getUserToken() async {
     Response response = await apiClient.getData(AppConstants.getRegions);
     if (response.statusCode == 200) {
       regionsList = [];
-      response.body.forEach((nameAr) => regionsList?.add(RegionsModel.fromJson(nameAr)));
+      response.body.forEach(
+        (nameAr) => regionsList?.add(RegionsModel.fromJson(nameAr)),
+      );
     }
     return regionsList;
   }
 
   Future<List<RegionCitiesModel>?> _getRegionCities(String? regionId) async {
     List<RegionCitiesModel>? regionsList;
-    Response response = await apiClient.getData('${AppConstants.getRegionCities}/$regionId');
+    Response response = await apiClient.getData(
+      '${AppConstants.getRegionCities}/$regionId',
+    );
     if (response.statusCode == 200) {
       regionsList = [];
-      response.body.forEach((nameAr) => regionsList?.add(RegionCitiesModel.fromJson(nameAr)));
+      response.body.forEach(
+        (nameAr) => regionsList?.add(RegionCitiesModel.fromJson(nameAr)),
+      );
     }
     return regionsList;
   }
@@ -213,5 +274,4 @@ Future<String> getUserToken() async {
   Future getRegionCities(String? id) {
     return _getRegionCities(id);
   }
-
 }

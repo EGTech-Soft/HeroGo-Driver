@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:developer';
+import 'package:tayer_delivery/features/order/domain/models/order_details_model.dart';
 
 class PaginatedOrderModel {
   int? totalSize;
@@ -9,6 +11,7 @@ class PaginatedOrderModel {
   PaginatedOrderModel({this.totalSize, this.limit, this.offset, this.orders});
 
   PaginatedOrderModel.fromJson(Map<String, dynamic> json) {
+    log("json: ${json['orders']}");
     totalSize = json['total_size'];
     limit = json['limit'].toString();
     offset = json['offset'].toString();
@@ -89,6 +92,7 @@ class OrderModel {
   String? productType;
   String? productPrice;
   int? customerDeliveredOrdersCount;
+  CustomerReview? customerReview;
 
   OrderModel({
     this.id,
@@ -147,9 +151,11 @@ class OrderModel {
     this.productType,
     this.productPrice,
     this.customerDeliveredOrdersCount,
+    this.customerReview,
   });
 
   OrderModel.fromJson(Map<String, dynamic> json) {
+    log("json: ${json}");
     id = json['id'];
     itemCampaignId = json['item_campaign_id'];
     userId = json['user_id'];
@@ -275,6 +281,9 @@ class OrderModel {
     productType = json['product_type'];
     productPrice = json['product_price'];
     customerDeliveredOrdersCount = json['customer_delivered_orders_count'];
+    customerReview = json['customer_review'] != null
+        ? CustomerReview.fromJson(json['customer_review'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -343,6 +352,9 @@ class OrderModel {
     data['product_type'] = productType;
     data['product_price'] = productPrice;
     data['customer_delivered_orders_count'] = customerDeliveredOrdersCount;
+    if (customerReview != null) {
+      data['customer_review'] = customerReview!.toJson();
+    }
     return data;
   }
 }
@@ -433,6 +445,7 @@ class Customer {
   String? createdAt;
   String? updatedAt;
   String? cmFirebaseToken;
+  int? orderCount;
 
   Customer({
     this.id,
@@ -444,6 +457,7 @@ class Customer {
     this.createdAt,
     this.updatedAt,
     this.cmFirebaseToken,
+    this.orderCount,
   });
 
   Customer.fromJson(Map<String, dynamic> json) {
@@ -456,6 +470,7 @@ class Customer {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     cmFirebaseToken = json['cm_firebase_token'];
+    orderCount = json['order_count'];
   }
 
   Map<String, dynamic> toJson() {
@@ -469,6 +484,7 @@ class Customer {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['cm_firebase_token'] = cmFirebaseToken;
+    data['order_count'] = orderCount;
     return data;
   }
 }

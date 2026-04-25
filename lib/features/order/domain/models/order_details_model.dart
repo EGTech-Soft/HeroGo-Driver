@@ -20,6 +20,7 @@ class OrderDetailsModel {
   double? totalAddOnPrice;
   int? vendorId;
   bool? orderDeliveryVerification;
+  CustomerReview? customerReview;
 
   OrderDetailsModel({
     this.id,
@@ -41,6 +42,7 @@ class OrderDetailsModel {
     this.totalAddOnPrice,
     this.vendorId,
     this.orderDeliveryVerification,
+    this.customerReview,
   });
 
   OrderDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -83,6 +85,9 @@ class OrderDetailsModel {
     orderDeliveryVerification = json['order_delivery_verification'] == '1'
         ? true
         : false;
+    customerReview = json['customer_review'] != null
+        ? CustomerReview.fromJson(json['customer_review'])
+        : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -113,6 +118,41 @@ class OrderDetailsModel {
     data['total_add_on_price'] = totalAddOnPrice;
     data['vendor_id'] = vendorId;
     data['order_delivery_verification'] = orderDeliveryVerification;
+    if (customerReview != null) {
+      data['customer_review'] = customerReview!.toJson();
+    }
+    return data;
+  }
+}
+
+class CustomerReview {
+  double? averageRating;
+  int? totalReviews;
+  int? highestRating;
+  int? lowestRating;
+
+  CustomerReview({
+    this.averageRating,
+    this.totalReviews,
+    this.highestRating,
+    this.lowestRating,
+  });
+
+  CustomerReview.fromJson(Map<String, dynamic> json) {
+    averageRating = json['average_rating'] != null
+        ? double.parse(json['average_rating'].toString())
+        : null;
+    totalReviews = json['total_reviews'];
+    highestRating = json['highest_rating'];
+    lowestRating = json['lowest_rating'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['average_rating'] = averageRating;
+    data['total_reviews'] = totalReviews;
+    data['highest_rating'] = highestRating;
+    data['lowest_rating'] = lowestRating;
     return data;
   }
 }
