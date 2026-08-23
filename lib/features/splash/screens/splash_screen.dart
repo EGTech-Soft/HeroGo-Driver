@@ -6,10 +6,10 @@ import 'package:tayer_delivery/features/profile/controllers/profile_controller.d
 import 'package:tayer_delivery/features/splash/controllers/splash_controller.dart';
 import 'package:tayer_delivery/features/notification/domain/models/notification_body_model.dart';
 import 'package:tayer_delivery/helper/route_helper.dart';
+import 'package:tayer_delivery/helper/notification_helper.dart';
 import 'package:tayer_delivery/util/app_constants.dart';
 import 'package:tayer_delivery/util/dimensions.dart';
 import 'package:tayer_delivery/util/images.dart';
-import 'package:tayer_delivery/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,22 +29,29 @@ class SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    if(Get.find<AuthController>().isLoggedIn()) {
-      Get.find<ProfileController>().getProfile();
-    }
-
     bool firstTime = true;
-    _onConnectivityChanged = Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> result) {
-      bool isConnected = result.contains(ConnectivityResult.wifi) || result.contains(ConnectivityResult.mobile);
+    _onConnectivityChanged = Connectivity().onConnectivityChanged.listen((
+      List<ConnectivityResult> result,
+    ) {
+      bool isConnected =
+          result.contains(ConnectivityResult.wifi) ||
+          result.contains(ConnectivityResult.mobile);
 
-      if(!firstTime) {
-        isConnected ? ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar() : const SizedBox();
-        ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
-          backgroundColor: isConnected ? Colors.green : Colors.red,
-          duration: Duration(seconds: isConnected ? 3 : 6000),
-          content: Text(isConnected ? 'connected'.tr : 'no_connection'.tr, textAlign: TextAlign.center),
-        ));
-        if(isConnected) {
+      if (!firstTime) {
+        isConnected
+            ? ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar()
+            : const SizedBox();
+        ScaffoldMessenger.of(Get.context!).showSnackBar(
+          SnackBar(
+            backgroundColor: isConnected ? Colors.green : Colors.red,
+            duration: Duration(seconds: isConnected ? 3 : 6000),
+            content: Text(
+              isConnected ? 'connected'.tr : 'no_connection'.tr,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
+        if (isConnected) {
           _route();
         }
       }
@@ -54,7 +61,6 @@ class SplashScreenState extends State<SplashScreen> {
 
     Get.find<SplashController>().initSharedData();
     _route();
-
   }
 
   @override
@@ -67,21 +73,20 @@ class SplashScreenState extends State<SplashScreen> {
   void _route() {
     Get.find<SplashController>().getConfigData().then((isSuccess) async {
       if (isSuccess) {
-        Timer(const Duration(seconds: 1), () async {
-          double? minimumVersion = _getMinimumVersion();
-          bool isMaintenanceMode = Get.find<SplashController>().configModel!.maintenanceMode!;
-          bool needsUpdate = AppConstants.appVersion < minimumVersion!;
+        double? minimumVersion = _getMinimumVersion();
+        bool isMaintenanceMode =
+            Get.find<SplashController>().configModel!.maintenanceMode!;
+        bool needsUpdate = AppConstants.appVersion < minimumVersion!;
 
-          if (needsUpdate || isMaintenanceMode) {
-            Get.offNamed(RouteHelper.getUpdateRoute(needsUpdate));
-          }else{
-            if(widget.body != null) {
-              await _handleNotificationRouting(widget.body);
-            }else{
-              await _handleDefaultRouting();
-            }
+        if (needsUpdate || isMaintenanceMode) {
+          Get.offNamed(RouteHelper.getUpdateRoute(needsUpdate));
+        } else {
+          if (widget.body != null) {
+            await _handleNotificationRouting(widget.body);
+          } else {
+            await _handleDefaultRouting();
           }
-        });
+        }
       }
     });
   }
@@ -95,18 +100,43 @@ class SplashScreenState extends State<SplashScreen> {
     return 0;
   }
 
-  Future<void> _handleNotificationRouting(NotificationBodyModel? notificationBody) async {
+  Future<void> _handleNotificationRouting(
+    NotificationBodyModel? notificationBody,
+  ) async {
     final notificationType = notificationBody?.notificationType;
 
     final Map<NotificationType, Function> notificationActions = {
-      NotificationType.order: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(notificationBody?.orderId, fromNotification: true)),
-      NotificationType.order_request: () => Get.toNamed(RouteHelper.getMainRoute('order-request')),
-      NotificationType.block: () => Get.offAllNamed(RouteHelper.getSignInRoute()),
-      NotificationType.unblock: () => Get.offAllNamed(RouteHelper.getSignInRoute()),
+      NotificationType.order: () => Get.toNamed(
+        RouteHelper.getOrderDetailsRoute(
+          notificationBody?.orderId,
+          fromNotification: true,
+        ),
+      ),
+      NotificationType.order_request: () async {
+        if (Get.find<AuthController>().isLoggedIn()) {
+          await Get.find<ProfileController>().getProfile();
+          Get.offAllNamed(RouteHelper.getInitialRoute());
+          NotificationHelper.openOrderRequests();
+        } else {
+          Get.offAllNamed(RouteHelper.getSignInRoute());
+        }
+      },
+      NotificationType.block: () =>
+          Get.offAllNamed(RouteHelper.getSignInRoute()),
+      NotificationType.unblock: () =>
+          Get.offAllNamed(RouteHelper.getSignInRoute()),
       NotificationType.otp: () => null,
-      NotificationType.unassign: () => Get.to(const DashboardScreen(pageIndex: 1)),
-      NotificationType.message: () => Get.toNamed(RouteHelper.getChatRoute(notificationBody: notificationBody, conversationId: notificationBody?.conversationId, fromNotification: true)),
-      NotificationType.general: () => Get.toNamed(RouteHelper.getNotificationRoute(fromNotification: true)),
+      NotificationType.unassign: () =>
+          Get.to(const DashboardScreen(pageIndex: 1)),
+      NotificationType.message: () => Get.toNamed(
+        RouteHelper.getChatRoute(
+          notificationBody: notificationBody,
+          conversationId: notificationBody?.conversationId,
+          fromNotification: true,
+        ),
+      ),
+      NotificationType.general: () =>
+          Get.toNamed(RouteHelper.getNotificationRoute(fromNotification: true)),
     };
 
     notificationActions[notificationType]?.call();
@@ -129,16 +159,22 @@ class SplashScreenState extends State<SplashScreen> {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Image.asset(Images.logo, width: 200),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text('suffix_name'.tr,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(Images.logo, width: 200),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Text(
+                'suffix_name'.tr,
                 style: TextStyle(
                   fontSize: 22.0,
                   fontFamily: 'Roboto',
                   fontWeight: FontWeight.w500,
-                ), textAlign: TextAlign.center),
-          ]),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -17,7 +17,6 @@ import 'package:tayer_delivery/common/widgets/confirmation_dialog_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_alert_dialog_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:tayer_delivery/common/widgets/title_widget.dart';
-import 'package:tayer_delivery/features/home/widgets/earning_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:geolocator/geolocator.dart';
@@ -49,10 +48,12 @@ class _HomeScreenState extends State<HomeScreen> {
     await Get.find<AddressController>().loadCurrentLocation();
     Get.find<OrderController>().getIgnoreList();
     Get.find<OrderController>().removeFromIgnoreList();
-    await Get.find<ProfileController>().getProfile();
-    await Get.find<NotificationController>().getNotificationList();
-
-    await Get.find<OrderController>().getLatestOrders();
+    await Future.wait([
+      if (Get.find<ProfileController>().profileModel == null)
+        Get.find<ProfileController>().getProfile(),
+      Get.find<NotificationController>().getNotificationList(),
+      Get.find<OrderController>().getLatestOrders(),
+    ]);
     Get.find<OrderController>().initializeFilteredList();
 
     _timer?.cancel();
@@ -734,40 +735,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildTabButton({
-    required BuildContext context,
-    required String title,
-    required int index,
-    required int selectedIndex,
-    required VoidCallback onTap,
-  }) {
-    bool isSelected = index == selectedIndex;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Theme.of(context).primaryColor
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        ),
-        child: Center(
-          child: Text(
-            title,
-            style: robotoMedium.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: isSelected ? Colors.white : Colors.black87,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class CashInHandCardShimmer extends StatelessWidget {
@@ -808,11 +775,6 @@ class CashInHandCardShimmer extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
 
 // // import 'package:disable_battery_optimization/disable_battery_optimization.dart';
 // import 'dart:async';
@@ -863,7 +825,6 @@ class CashInHandCardShimmer extends StatelessWidget {
 //       Get.find<OrderController>().getLatestOrders();
 //     });
 //   }
-  
 
 //   @override
 //   Widget build(BuildContext context) {
@@ -1086,13 +1047,13 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               ],
 //             ),
 //           ),
-          
+
 //           const SizedBox(width: 8),
-          
+
 //           // Far Right - Wallet Icon
 //           GestureDetector(
 //             onTap: () {
-//               if (profileController.profileModel!.cashInHands! > 0 && 
+//               if (profileController.profileModel!.cashInHands! > 0 &&
 //                   profileController.profileModel!.earnings == 1) {
 //                 Get.toNamed(RouteHelper.getCashInHandRoute());
 //               }
@@ -1110,14 +1071,14 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               ),
 //             ),
 //           ),
-       
+
 //           // Left - Commission/Available Balance
 //           Expanded(
 //             child: Column(
 //               crossAxisAlignment: CrossAxisAlignment.center,
 //               children: [
 //                 Text(
-//                   'my_earnings'.tr, // 
+//                   'my_earnings'.tr, //
 //                   style: robotoRegular.copyWith(
 //                     fontSize: Dimensions.fontSizeSmall,
 //                     color: Colors.white,
@@ -1136,7 +1097,7 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               ],
 //             ),
 //           ),
-          
+
 //           // Center - Icon with circle badge
 //           Container(
 //             padding: const EdgeInsets.all(12),
@@ -1151,20 +1112,20 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               size: 24,
 //             ),
 //           ),
-          
+
 //        ],
 //       ),
-      
+
 //       const SizedBox(height: Dimensions.paddingSizeDefault),
-      
+
 //       // Divider line
 //       Container(
 //         height: 1,
 //         color: Colors.white.withOpacity(0.3),
 //       ),
-      
+
 //       const SizedBox(height: Dimensions.paddingSizeDefault),
-      
+
 //       // Bottom Section - Three stats in a row
 //       Row(
 //         children: [
@@ -1176,15 +1137,14 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               value: profileController.profileModel?.orderCount.toString() ?? '0',
 //             ),
 //           ),
-        
-          
+
 //           // Vertical divider
 //           Container(
 //             height: 60,
 //             width: 1,
 //             color: Colors.white.withOpacity(0.3),
 //           ),
-          
+
 //           Expanded(
 //             child: _buildStatItem(
 //               context,
@@ -1192,7 +1152,7 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               value: profileController.profileModel?.thisWeekOrderCount.toString() ?? '0',
 //             ),
 //           ),
-          
+
 //           // Vertical divider
 //           Container(
 //             height: 60,
@@ -1206,7 +1166,7 @@ class CashInHandCardShimmer extends StatelessWidget {
 //               value: profileController.profileModel?.todaysOrderCount.toString() ?? '0',
 //             ),
 //           ),
-         
+
 //         ],
 //       ),
 //     ],
@@ -1222,8 +1182,8 @@ class CashInHandCardShimmer extends StatelessWidget {
 // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
 // GetBuilder<OrderController>(builder: (orderController) {
-//   return orderController.latestOrderList != null 
-//     ? orderController.latestOrderList!.isNotEmpty 
+//   return orderController.latestOrderList != null
+//     ? orderController.latestOrderList!.isNotEmpty
 //       ? ListView.builder(
 //           itemCount: orderController.latestOrderList!.length,
 //           shrinkWrap: true, // Add this - allows ListView to size itself
@@ -1233,13 +1193,13 @@ class CashInHandCardShimmer extends StatelessWidget {
 //             return Padding(
 //               padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
 //               child: OrderRequestWidget(
-//                 orderModel: orderController.latestOrderList![index], 
-//                 index: index, 
+//                 orderModel: orderController.latestOrderList![index],
+//                 index: index,
 //                 onTap: () {},
 //               ),
 //             );
 //           },
-//         ) 
+//         )
 //       : Padding(
 //           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
 //           child: Center(child: Text('no_order_request_available'.tr)),
@@ -1313,7 +1273,7 @@ class CashInHandCardShimmer extends StatelessWidget {
 //           maxLines: 1,
 //           overflow: TextOverflow.ellipsis,
 //         ),
-        
+
 //       ],
 //     ),
 //   );
@@ -1341,14 +1301,14 @@ class CashInHandCardShimmer extends StatelessWidget {
 //           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
 //             Container(height: 20, width: 150, color: Colors.white),
 //             const SizedBox(width: Dimensions.paddingSizeSmall),
-    
+
 //             Container(height: 40, width: 100, color: Colors.white),
 //           ]),
-    
+
 //           Row(children: [
 //             Container(height: 15, width: 200, color: Colors.white),
 //           ]),
-    
+
 //         ]),
 //       ),
 //     );

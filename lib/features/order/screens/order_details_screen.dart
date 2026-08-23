@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:tayer_delivery/features/language/controllers/language_controller.dart';
 import 'package:tayer_delivery/features/notification/controllers/notification_controller.dart';
 import 'package:tayer_delivery/features/order/controllers/order_controller.dart';
 import 'package:tayer_delivery/features/profile/controllers/profile_controller.dart';
@@ -18,20 +17,16 @@ import 'package:tayer_delivery/helper/responsive_helper.dart';
 import 'package:tayer_delivery/helper/route_helper.dart';
 import 'package:tayer_delivery/util/app_constants.dart';
 import 'package:tayer_delivery/util/dimensions.dart';
-import 'package:tayer_delivery/util/images.dart';
 import 'package:tayer_delivery/util/styles.dart';
-import 'package:tayer_delivery/common/widgets/confirmation_dialog_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_app_bar_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_button_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_image_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:tayer_delivery/features/order/widgets/camera_button_sheet_widget.dart';
-import 'package:tayer_delivery/features/order/widgets/cancellation_dialogue_widget.dart';
 import 'package:tayer_delivery/features/order/widgets/collect_money_delivery_sheet_widget.dart';
 import 'package:tayer_delivery/features/order/widgets/order_item_widget.dart';
 import 'package:tayer_delivery/features/order/widgets/verify_delivery_sheet_widget.dart';
 import 'package:tayer_delivery/features/order/widgets/info_card_widget.dart';
-import 'package:tayer_delivery/features/order/widgets/slider_button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -61,7 +56,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
   void _startApiCalling() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      Get.find<OrderController>().getOrderWithId(widget.orderId!);
+      Get.find<OrderController>().getOrderWithId(
+        widget.orderId!,
+        showLoader: false,
+      );
     });
   }
 
@@ -107,8 +105,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
-    bool? cancelPermission =
-        Get.find<SplashController>().configModel!.canceledByDeliveryman;
     bool selfDelivery =
         Get.find<ProfileController>().profileModel!.type != 'zone_wise';
 
@@ -2062,8 +2058,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                       //           ],
                                       //         )
                                       //       :
-                                      SliderButton(
-                                        action: () {
+                                      CustomButtonWidget(
+                                        onPressed: () {
                                           log("------------");
                                           String? status =
                                               controllerOrderModel.orderStatus;
@@ -2126,15 +2122,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                               log(
                                                 "000000000000000000000000000",
                                               );
-                                              bool needsVerification =
-                                                  (orderController
-                                                          .orderDetailsModel
-                                                          ?.isNotEmpty ??
-                                                      false) &&
-                                                  (orderController
-                                                          .orderDetailsModel![0]
-                                                          .orderDeliveryVerification ??
-                                                      false);
                                               {
                                                 orderController.updateOrderStatus(
                                                   controllerOrderModel,
@@ -2219,61 +2206,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                             );
                                           }
                                         },
-                                        label: Text(
-                                          (parcel && accepted)
-                                              ? 'swipe_to_pick_up_parcel'.tr
-                                              // 'swipe_to_confirm_delivery'.tr
-                                              : (cod &&
-                                                    accepted &&
-                                                    !restConfModel &&
-                                                    !selfDelivery)
-                                              ? 'swipe_to_pick_up_parcel'.tr
-                                              //  'swipe_to_confirm_order'.tr
-                                              : pickedUp!
-                                              ? parcel
-                                                    ? 'swipe_to_deliver_parcel'
-                                                          .tr
-                                                    : 'swipe_to_deliver_order'
-                                                          .tr
-                                              : handover!
-                                              ? parcel
-                                                    ? 'swipe_to_pick_up_parcel'
-                                                          .tr
-                                                    : 'swipe_to_pick_up_order'
-                                                          .tr
-                                              : '',
-                                          style: robotoMedium.copyWith(
-                                            fontSize: Dimensions.fontSizeLarge,
-                                            color: Theme.of(
-                                              context,
-                                            ).primaryColor,
-                                          ),
-                                        ),
-                                        dismissThresholds: 0.5,
-                                        dismissible: false,
-                                        shimmer: true,
-                                        width: 1170,
+                                        buttonText: pickedUp!
+                                            ? 'mark_order_delivered'.tr
+                                            : 'mark_order_picked_up'.tr,
                                         height: 60,
-                                        buttonSize: 50,
                                         radius: 10,
-                                        icon: Center(
-                                          child: Icon(
-                                            Icons.double_arrow_sharp,
-                                            color: Colors.white,
-                                            size: 20.0,
-                                          ),
-                                        ),
-                                        isLtr: true,
-                                        boxShadow: const BoxShadow(
-                                          blurRadius: 0,
-                                        ),
-                                        buttonColor: Theme.of(
-                                          context,
-                                        ).primaryColor,
-                                        backgroundColor: const Color(
-                                          0xffF4F7FC,
-                                        ),
-                                        baseColor: Theme.of(
+                                        backgroundColor: Theme.of(
                                           context,
                                         ).primaryColor,
                                       )

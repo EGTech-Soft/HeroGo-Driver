@@ -274,6 +274,8 @@
   "unavailable_item_note": "ملاحظة العنصر غير المتوفر",
   "cutlery": "أدوات مائدة",
   "complete_delivery": "التسليم النهائي",
+  "mark_order_picked_up": "استلمت الطلب",
+  "mark_order_delivered": "وصلت الطلب",
   "from_camera": "من الكاميرا",
   "from_gallery": "من المعرض",
   "completed_after_delivery_picture": "إكمال بعد صورة التسليم",

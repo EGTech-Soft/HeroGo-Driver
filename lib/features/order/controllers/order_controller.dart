@@ -58,6 +58,8 @@ class OrderController extends GetxController implements GetxService {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool _isFetchingOrder = false;
+
   String _otp = '';
   String get otp => _otp;
 
@@ -216,16 +218,30 @@ class OrderController extends GetxController implements GetxService {
     update();
   }
 
-  Future<void> getOrderWithId(int? orderId) async {
-    _orderModel = null;
-    Response response = await orderServiceInterface.getOrderWithId(orderId);
-    if (response.statusCode == 200) {
-      _orderModel = OrderModel.fromJson(response.body);
-    } else {
-      Navigator.pop(Get.context!);
-      await Get.find<OrderController>().getCurrentOrders();
+  Future<void> getOrderWithId(
+    int? orderId, {
+    bool showLoader = true,
+  }) async {
+    if (_isFetchingOrder) return;
+    _isFetchingOrder = true;
+
+    if (showLoader) {
+      _orderModel = null;
+      update();
     }
-    update();
+
+    try {
+      Response response = await orderServiceInterface.getOrderWithId(orderId);
+      if (response.statusCode == 200) {
+        _orderModel = OrderModel.fromJson(response.body);
+      } else {
+        Navigator.pop(Get.context!);
+        await getCurrentOrders();
+      }
+    } finally {
+      _isFetchingOrder = false;
+      update();
+    }
   }
 
   Future<void> getCompletedOrders(int offset) async {
@@ -325,7 +341,6 @@ class OrderController extends GetxController implements GetxService {
       updateStatusBody,
       multiParts,
     );
-    Get.back(result: responseModel.isSuccess);
     if (responseModel.isSuccess) {
       if (back) {
         Get.back();
@@ -388,16 +403,8 @@ class OrderController extends GetxController implements GetxService {
     );
     if (responseModel.isSuccess) {
       _latestOrderList!.removeAt(index);
-      // Initialize _currentOrderList if it's null
-      if (_currentOrderList == null) {
-        _currentOrderList = [];
-      }
-      orderModel.orderStatus = 'handover'; // Set to handover status directly
-      _currentOrderList!.add(orderModel);
       Get.back(); // Close confirmation dialog
-
-      // Update order status to handover on server
-      await updateOrderStatus(orderModel, AppConstants.handover);
+      await getCurrentOrders();
     } else {
       Get.back(); // Close confirmation dialog
       showCustomSnackBar(responseModel.message, isError: true);

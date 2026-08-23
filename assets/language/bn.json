@@ -273,6 +273,8 @@
   "unavailable_item_note": "অনুপলব্ধ আইটেম নোট",
   "cutlery": "কাটারি",
   "complete_delivery": "সম্পূর্ণ বিতরণ",
+  "mark_order_picked_up": "অর্ডার সংগ্রহ করেছি",
+  "mark_order_delivered": "অর্ডার পৌঁছে দিয়েছি",
   "from_camera": "ক্যামেরা থেকে",
   "from_gallery": "গ্যালারী থেকে",
   "completed_after_delivery_picture": "ডেলিভারি ছবি পরে সম্পূর্ণ",

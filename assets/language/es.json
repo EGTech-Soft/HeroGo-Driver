@@ -273,6 +273,8 @@
   "unavailable_item_note": "Artículo no disponible Nota",
   "cutlery": "Cuchillería",
   "complete_delivery": "voador completa",
+  "mark_order_picked_up": "Pedido recogido",
+  "mark_order_delivered": "Pedido entregado",
   "from_camera": "De la cámara",
   "from_gallery": "De la galería",
   "completed_after_delivery_picture": "Imagen completada después de la voador",

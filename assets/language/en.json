@@ -274,6 +274,8 @@
   "unavailable_item_note": "Unavailable Item Note",
   "cutlery": "Cutlery",
   "complete_delivery": "Complete Delivery",
+  "mark_order_picked_up": "Order picked up",
+  "mark_order_delivered": "Order delivered",
   "from_camera": "From Camera",
   "from_gallery": "From Gallery",
   "completed_after_delivery_picture": "Completed After Delivery Picture",

@@ -25,8 +25,6 @@ class ApiClient extends GetxService {
 
   ApiClient({required this.appBaseUrl, required this.sharedPreferences}) {
     token = sharedPreferences.getString(AppConstants.token);
-    debugPrint('Token: $token');
-
     updateHeader(token, sharedPreferences.getString(AppConstants.languageCode));
   }
 
@@ -46,7 +44,7 @@ class ApiClient extends GetxService {
     bool handleError = true,
   }) async {
     try {
-      debugPrint('====> API Call: $uri\nHeader: $_mainHeaders');
+      _logRequest(uri);
       http.Response response = await http
           .get(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders)
           .timeout(Duration(seconds: timeoutInSeconds));
@@ -63,8 +61,7 @@ class ApiClient extends GetxService {
     bool handleError = true,
   }) async {
     try {
-      debugPrint('====> API Call: $uri\nHeader: $_mainHeaders');
-      debugPrint('====> API Body: $body');
+      _logRequest(uri);
       http.Response response = await http
           .post(
             Uri.parse(appBaseUrl + uri),
@@ -86,8 +83,7 @@ class ApiClient extends GetxService {
     bool handleError = true,
   }) async {
     try {
-      debugPrint('====> API Call: $uri\nHeader: $_mainHeaders');
-      debugPrint('====> API Body: $body with ${multipartBody.length} files');
+      _logRequest(uri);
       http.MultipartRequest request = http.MultipartRequest(
         'POST',
         Uri.parse(appBaseUrl + uri),
@@ -135,8 +131,7 @@ class ApiClient extends GetxService {
     bool handleError = true,
   }) async {
     try {
-      debugPrint('====> API Call: $uri\nHeader: $_mainHeaders');
-      debugPrint('====> API Body: $body');
+      _logRequest(uri);
       http.Response response = await http
           .put(
             Uri.parse(appBaseUrl + uri),
@@ -156,7 +151,7 @@ class ApiClient extends GetxService {
     bool handleError = true,
   }) async {
     try {
-      debugPrint('====> API Call: $uri\nHeader: $_mainHeaders');
+      _logRequest(uri);
       http.Response response = await http
           .delete(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders)
           .timeout(Duration(seconds: timeoutInSeconds));
@@ -202,18 +197,26 @@ class ApiClient extends GetxService {
     } else if (response0.statusCode != 200 && response0.body == null) {
       response0 = const Response(statusCode: 0, statusText: noInternetMessage);
     }
-    debugPrint(
-      '====> API Response: [${response0.statusCode}] $uri\n${response0.body}',
-    );
+    if (foundation.kDebugMode) {
+      debugPrint(
+        '====> API Response: [${response0.statusCode}] ${Uri.parse(uri).path}',
+      );
+    }
     if (handleError) {
       if (response0.statusCode == 200) {
         return response0;
       } else {
         ApiChecker.checkApi(response0);
-        return const Response();
+        return response0;
       }
     } else {
       return response0;
+    }
+  }
+
+  void _logRequest(String uri) {
+    if (foundation.kDebugMode) {
+      debugPrint('====> API Call: ${Uri.parse(uri).path}');
     }
   }
 }

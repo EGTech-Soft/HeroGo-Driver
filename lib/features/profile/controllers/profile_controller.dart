@@ -5,8 +5,6 @@ import 'package:tayer_delivery/features/splash/controllers/splash_controller.dar
 import 'package:tayer_delivery/features/address/domain/models/record_location_body_model.dart';
 import 'package:tayer_delivery/features/profile/domain/models/profile_model.dart';
 import 'package:tayer_delivery/helper/route_helper.dart';
-import 'package:tayer_delivery/util/images.dart';
-import 'package:tayer_delivery/common/widgets/confirmation_dialog_widget.dart';
 import 'package:tayer_delivery/common/widgets/custom_snackbar_widget.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -30,14 +28,16 @@ class ProfileController extends GetxController implements GetxService {
   RecordLocationBodyModel? get recordLocationBody => _recordLocation;
 
   Timer? _timer;
+  bool _isRecordingLocation = false;
+  Position? _lastGeocodedPosition;
+  String _lastKnownAddress = '';
 
   Future<void> getProfile() async {
     ProfileModel? profileModel = await profileServiceInterface.getProfileInfo();
     if (profileModel != null) {
       _profileModel = profileModel;
       if (_profileModel!.active == 1) {
-        LocationPermission permission = await Geolocator.checkPermission();
-              profileServiceInterface.checkPermission(() => startLocationRecord());
+        profileServiceInterface.checkPermission(() => startLocationRecord());
 
         // if(permission == LocationPermission.denied || permission == LocationPermission.deniedForever
         //     || (GetPlatform.isIOS ? false : permission == LocationPermission.whileInUse)) {
@@ -59,10 +59,17 @@ class ProfileController extends GetxController implements GetxService {
     update();
   }
 
-  Future<bool> updateUserInfo(ProfileModel updateUserModel, String token) async {
+  Future<bool> updateUserInfo(
+    ProfileModel updateUserModel,
+    String token,
+  ) async {
     _isLoading = true;
     update();
-    ResponseModel responseModel = await profileServiceInterface.updateProfile(updateUserModel, _pickedFile, token);
+    ResponseModel responseModel = await profileServiceInterface.updateProfile(
+      updateUserModel,
+      _pickedFile,
+      token,
+    );
     _isLoading = false;
     if (responseModel.isSuccess) {
       _profileModel = updateUserModel;
@@ -85,13 +92,13 @@ class ProfileController extends GetxController implements GetxService {
   }
 
   Future<bool> updateActiveStatus() async {
-    ResponseModel responseModel = await profileServiceInterface.updateActiveStatus();
+    ResponseModel responseModel = await profileServiceInterface
+        .updateActiveStatus();
     if (responseModel.isSuccess) {
       _profileModel!.active = _profileModel!.active == 0 ? 1 : 0;
       showCustomSnackBar(responseModel.message, isError: false);
       if (_profileModel!.active == 1) {
-        LocationPermission permission = await Geolocator.checkPermission();
-          profileServiceInterface.checkPermission(() => startLocationRecord());
+        profileServiceInterface.checkPermission(() => startLocationRecord());
         // if(permission == LocationPermission.denied || permission == LocationPermission.deniedForever
         //     || (GetPlatform.isIOS ? false : permission == LocationPermission.whileInUse)) {
         //   Get.dialog(ConfirmationDialogWidget(
@@ -125,7 +132,7 @@ class ProfileController extends GetxController implements GetxService {
       Get.find<AuthController>().clearSharedData();
       stopLocationRecord();
       Get.offAllNamed(RouteHelper.getSignInRoute());
-    }else{
+    } else {
       Get.back();
       showCustomSnackBar(responseModel.message, isError: true);
     }
@@ -133,7 +140,8 @@ class ProfileController extends GetxController implements GetxService {
 
   void startLocationRecord() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
+    recordLocation();
+    _timer = Timer.periodic(const Duration(seconds: 30), (timer) {
       recordLocation();
     });
   }
@@ -143,18 +151,49 @@ class ProfileController extends GetxController implements GetxService {
   }
 
   Future<void> recordLocation() async {
-    final Position locationResult = await Geolocator.getCurrentPosition();
-    String address = await profileServiceInterface.addressPlaceMark(locationResult);
+    if (_isRecordingLocation) return;
+    _isRecordingLocation = true;
 
-    _recordLocation = RecordLocationBodyModel(
-      location: address, latitude: locationResult.latitude, longitude: locationResult.longitude,
-    );
+    try {
+      final Position locationResult = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 8),
+        ),
+      ).timeout(const Duration(seconds: 9));
 
-    if(Get.find<SplashController>().configModel!.webSocketStatus!) {
-      await profileServiceInterface.recordWebSocketLocation(_recordLocation!);
-    } else {
-      await profileServiceInterface.recordLocation(_recordLocation!);
+      final bool shouldGeocode =
+          _lastGeocodedPosition == null ||
+          Geolocator.distanceBetween(
+                _lastGeocodedPosition!.latitude,
+                _lastGeocodedPosition!.longitude,
+                locationResult.latitude,
+                locationResult.longitude,
+              ) >=
+              500;
+
+      if (shouldGeocode) {
+        _lastKnownAddress = await profileServiceInterface.addressPlaceMark(
+          locationResult,
+        );
+        _lastGeocodedPosition = locationResult;
+      }
+
+      _recordLocation = RecordLocationBodyModel(
+        location: _lastKnownAddress,
+        latitude: locationResult.latitude,
+        longitude: locationResult.longitude,
+      );
+
+      if (Get.find<SplashController>().configModel!.webSocketStatus!) {
+        await profileServiceInterface.recordWebSocketLocation(_recordLocation!);
+      } else {
+        await profileServiceInterface.recordLocation(_recordLocation!);
+      }
+    } catch (_) {
+      // A temporary GPS/network failure must not block the UI or overlap timers.
+    } finally {
+      _isRecordingLocation = false;
     }
   }
-
 }

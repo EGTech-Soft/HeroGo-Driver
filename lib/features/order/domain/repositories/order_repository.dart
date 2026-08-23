@@ -12,6 +12,7 @@ import 'package:tayer_delivery/features/order/domain/models/order_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/update_status_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/models/review_body_model.dart';
 import 'package:tayer_delivery/features/order/domain/repositories/order_repository_interface.dart';
+import 'package:tayer_delivery/features/address/controllers/address_controller.dart';
 import 'package:tayer_delivery/util/app_constants.dart';
 
 class OrderRepository implements OrderRepositoryInterface {
@@ -77,12 +78,10 @@ class OrderRepository implements OrderRepositoryInterface {
   @override
   Future<List<OrderModel>?> getList() async {
     List<OrderModel>? currentOrderList;
-    // Get current location
-    Position position = await Geolocator.getCurrentPosition();
+    final coordinates = await _resolveCoordinates();
     Response response = await apiClient.getData(
-      AppConstants.currentOrdersUri +
-          _getUserToken() +
-          '&latitude=${position.latitude}&longitude=${position.longitude}',
+      '${AppConstants.currentOrdersUri}${_getUserToken()}'
+      '&latitude=${coordinates.$1}&longitude=${coordinates.$2}',
     );
     if (response.statusCode == 200) {
       currentOrderList = [];
@@ -99,13 +98,12 @@ class OrderRepository implements OrderRepositoryInterface {
   Future<List<OrderModel>?> getLatestOrders() async {
     List<OrderModel>? latestOrderList;
 
-    // Get current location
-    Position position = await Geolocator.getCurrentPosition();
+    final coordinates = await _resolveCoordinates();
 
     Response response = await apiClient.getData(
       '${AppConstants.latestOrdersUri}${_getUserToken()}'
-      '&latitude=${position.latitude}'
-      '&longitude=${position.longitude}',
+      '&latitude=${coordinates.$1}'
+      '&longitude=${coordinates.$2}',
     );
 
     if (response.statusCode == 200) {
@@ -116,6 +114,32 @@ class OrderRepository implements OrderRepositoryInterface {
     }
     log("=================latestOrderList : ${response.body}");
     return latestOrderList;
+  }
+
+  Future<(double, double)> _resolveCoordinates() async {
+    if (Get.isRegistered<AddressController>()) {
+      final cached = Get.find<AddressController>().currentLatLng;
+      if (cached != null) {
+        return (cached.latitude, cached.longitude);
+      }
+    }
+
+    final lastKnown = await Geolocator.getLastKnownPosition();
+    if (lastKnown != null) {
+      return (lastKnown.latitude, lastKnown.longitude);
+    }
+
+    try {
+      final current = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 6),
+        ),
+      ).timeout(const Duration(seconds: 7));
+      return (current.latitude, current.longitude);
+    } catch (_) {
+      return (0.0, 0.0);
+    }
   }
 
   @override
