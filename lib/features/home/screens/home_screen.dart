@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
-    await Get.find<AddressController>().loadCurrentLocation();
+    unawaited(Get.find<AddressController>().loadCurrentLocation());
     Get.find<OrderController>().getIgnoreList();
     Get.find<OrderController>().removeFromIgnoreList();
     await Future.wait([
@@ -734,7 +734,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
 }
 
 class CashInHandCardShimmer extends StatelessWidget {

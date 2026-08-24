@@ -1,4 +1,5 @@
-import 'dart:developer';
+import 'dart:async';
+import 'dart:convert';
 
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,44 +8,72 @@ import 'package:tayer_delivery/features/splash/domain/repositories/splash_reposi
 import 'package:tayer_delivery/util/app_constants.dart';
 
 class SplashRepository implements SplashRepositoryInterface {
+  static const String _configCacheKey = 'startup_config_cache_v1';
   final ApiClient apiClient;
   final SharedPreferences sharedPreferences;
   SplashRepository({required this.apiClient, required this.sharedPreferences});
 
   @override
   Future<Response> getConfigData() async {
-    Response response = await apiClient.getData(AppConstants.configUri);
-    log(response.body.toString());
+    final String? cachedConfig = sharedPreferences.getString(_configCacheKey);
+    if (cachedConfig != null && cachedConfig.isNotEmpty) {
+      try {
+        final dynamic body = jsonDecode(cachedConfig);
+        unawaited(_refreshConfigCache());
+        return Response(statusCode: 200, body: body);
+      } catch (_) {
+        await sharedPreferences.remove(_configCacheKey);
+      }
+    }
+
+    return _fetchAndCacheConfig();
+  }
+
+  Future<Response> _fetchAndCacheConfig() async {
+    final Response response = await apiClient.getData(
+      AppConstants.configUri,
+      timeout: 5,
+    );
+    if (response.statusCode == 200 && response.body != null) {
+      await sharedPreferences.setString(
+        _configCacheKey,
+        jsonEncode(response.body),
+      );
+    }
     return response;
   }
 
+  Future<void> _refreshConfigCache() async {
+    await _fetchAndCacheConfig();
+  }
+
   @override
-  Future<bool> initSharedData() {
+  Future<bool> initSharedData() async {
     if (!sharedPreferences.containsKey(AppConstants.theme)) {
-      return sharedPreferences.setBool(AppConstants.theme, false);
+      await sharedPreferences.setBool(AppConstants.theme, false);
     }
     if (!sharedPreferences.containsKey(AppConstants.countryCode)) {
-      return sharedPreferences.setString(
+      await sharedPreferences.setString(
         AppConstants.countryCode,
         AppConstants.languages[0].countryCode!,
       );
     }
     if (!sharedPreferences.containsKey(AppConstants.languageCode)) {
-      return sharedPreferences.setString(
+      await sharedPreferences.setString(
         AppConstants.languageCode,
         AppConstants.languages[0].languageCode!,
       );
     }
     if (!sharedPreferences.containsKey(AppConstants.notification)) {
-      return sharedPreferences.setBool(AppConstants.notification, true);
+      await sharedPreferences.setBool(AppConstants.notification, true);
     }
     if (!sharedPreferences.containsKey(AppConstants.notificationCount)) {
-      sharedPreferences.setInt(AppConstants.notificationCount, 0);
+      await sharedPreferences.setInt(AppConstants.notificationCount, 0);
     }
     if (!sharedPreferences.containsKey(AppConstants.ignoreList)) {
-      sharedPreferences.setStringList(AppConstants.ignoreList, []);
+      await sharedPreferences.setStringList(AppConstants.ignoreList, []);
     }
-    return Future.value(true);
+    return true;
   }
 
   @override

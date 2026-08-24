@@ -27,24 +27,43 @@ Future<void> main() async {
   setPathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   Map<String, Map<String, String>> languages = await di.init();
 
+  final Future<NotificationBodyModel?> mobileServices =
+      _initializeMobileServices();
   NotificationBodyModel? body;
-  try {
-    if (GetPlatform.isMobile) {
-      final RemoteMessage? remoteMessage = await FirebaseMessaging.instance
-          .getInitialMessage();
-      if (remoteMessage != null) {
-        body = NotificationHelper.convertNotification(remoteMessage.data);
-      }
-      await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
-      FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-    }
-  } catch (_) {}
+  if (GetPlatform.isWeb) {
+    try {
+      body = await mobileServices.timeout(const Duration(seconds: 2));
+    } catch (_) {}
+  }
 
   runApp(MyApp(languages: languages, body: body));
+
+  if (body == null) {
+    unawaited(
+      mobileServices
+          .then((NotificationBodyModel? lateBody) async {
+            if (lateBody == null) return;
+            await Future<void>.delayed(const Duration(milliseconds: 800));
+            NotificationHelper.routeNotification(lateBody);
+          })
+          .catchError((Object _) => null),
+    );
+  }
+}
+
+Future<NotificationBodyModel?> _initializeMobileServices() async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (!GetPlatform.isMobile) return null;
+
+  FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
+  await NotificationHelper.initialize(flutterLocalNotificationsPlugin);
+  final RemoteMessage? remoteMessage = await FirebaseMessaging.instance
+      .getInitialMessage();
+  return remoteMessage == null
+      ? null
+      : NotificationHelper.convertNotification(remoteMessage.data);
 }
 
 class MyApp extends StatelessWidget {

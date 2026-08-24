@@ -393,6 +393,35 @@ class NotificationHelper {
     Get.to(() => OrderRequestScreen(onTap: () => Get.back()));
   }
 
+  static void routeNotification(NotificationBodyModel payload) {
+    final Map<NotificationType, void Function()> notificationActions = {
+      NotificationType.order: () => Get.toNamed(
+        RouteHelper.getOrderDetailsRoute(
+          payload.orderId,
+          fromNotification: true,
+        ),
+      ),
+      NotificationType.order_request: openOrderRequests,
+      NotificationType.block: () =>
+          Get.offAllNamed(RouteHelper.getSignInRoute()),
+      NotificationType.unblock: () =>
+          Get.offAllNamed(RouteHelper.getSignInRoute()),
+      NotificationType.otp: () {},
+      NotificationType.unassign: () =>
+          Get.to(const DashboardScreen(pageIndex: 1)),
+      NotificationType.message: () => Get.toNamed(
+        RouteHelper.getChatRoute(
+          notificationBody: payload,
+          conversationId: payload.conversationId,
+          fromNotification: true,
+        ),
+      ),
+      NotificationType.general: () =>
+          Get.toNamed(RouteHelper.getNotificationRoute(fromNotification: true)),
+    };
+    notificationActions[payload.notificationType]?.call();
+  }
+
   static NotificationBodyModel _handleMessageNotification(
     Map<String, dynamic> data,
   ) {

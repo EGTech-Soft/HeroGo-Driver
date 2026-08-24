@@ -120,22 +120,34 @@ class AuthRepository implements AuthRepositoryInterface {
 
   @override
   Future<String> getUserToken() async {
-    String? token = sharedPreferences.getString(AppConstants.token);
-
-    if (token == null || token.isEmpty) {
-      token = await FirebaseMessaging.instance.getToken();
-
-      if (token != null) {
-        await sharedPreferences.setString(AppConstants.token, token);
-      }
+    final String? token = sharedPreferences.getString(AppConstants.token);
+    if (!_isValidAccessToken(token)) {
+      await sharedPreferences.remove(AppConstants.token);
+      apiClient.updateHeader(
+        null,
+        sharedPreferences.getString(AppConstants.languageCode),
+      );
+      return '';
     }
-
-    return token ?? "";
+    return token!.trim();
   }
 
   @override
   bool isLoggedIn() {
-    return sharedPreferences.containsKey(AppConstants.token);
+    final String? token = sharedPreferences.getString(AppConstants.token);
+    if (_isValidAccessToken(token)) return true;
+
+    sharedPreferences.remove(AppConstants.token);
+    apiClient.updateHeader(
+      null,
+      sharedPreferences.getString(AppConstants.languageCode),
+    );
+    return false;
+  }
+
+  bool _isValidAccessToken(String? token) {
+    if (token == null || token.trim().isEmpty) return false;
+    return token.trim().split('.').length == 3;
   }
 
   @override
@@ -146,10 +158,11 @@ class AuthRepository implements AuthRepositoryInterface {
         sharedPreferences.getString(AppConstants.zoneTopic)!,
       );
       String token = await getUserToken();
+      final String? deviceToken = await FirebaseMessaging.instance.getToken();
       apiClient.postData(AppConstants.tokenUri, {
         "_method": "put",
         "token": token,
-        "fcm_token": token,
+        "fcm_token": deviceToken ?? '',
       }, handleError: false);
     }
     await sharedPreferences.remove(AppConstants.token);

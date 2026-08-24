@@ -18,7 +18,7 @@ class ApiClient extends GetxService {
   final SharedPreferences sharedPreferences;
   static const String noInternetMessage =
       'Connection to API server failed due to internet connection';
-  final int timeoutInSeconds = 30;
+  final int timeoutInSeconds = 12;
 
   String? token;
   late Map<String, String> _mainHeaders;
@@ -33,8 +33,10 @@ class ApiClient extends GetxService {
       'Content-Type': 'application/json; charset=UTF-8',
       AppConstants.localizationKey:
           languageCode ?? AppConstants.languages[0].languageCode!,
-      'Authorization': 'Bearer $token',
     };
+    if (token != null && token.trim().isNotEmpty) {
+      _mainHeaders['Authorization'] = 'Bearer ${token.trim()}';
+    }
   }
 
   Future<Response> getData(
@@ -42,12 +44,13 @@ class ApiClient extends GetxService {
     Map<String, dynamic>? query,
     Map<String, String>? headers,
     bool handleError = true,
+    int? timeout,
   }) async {
     try {
       _logRequest(uri);
       http.Response response = await http
           .get(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders)
-          .timeout(Duration(seconds: timeoutInSeconds));
+          .timeout(Duration(seconds: timeout ?? timeoutInSeconds));
       return handleResponse(response, uri, handleError);
     } catch (e) {
       return const Response(statusCode: 1, statusText: noInternetMessage);
