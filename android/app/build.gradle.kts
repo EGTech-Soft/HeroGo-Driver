@@ -16,6 +16,8 @@ val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
+val configuredStoreFile = keystoreProperties["storeFile"]?.let { file(it) }
+val releaseStoreFile = configuredStoreFile?.takeIf { it.exists() } ?: file("my-release-key.jks")
 
 android {
     namespace = "com.herogo.delivary"
@@ -45,7 +47,7 @@ android {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String
             keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
+            storeFile = releaseStoreFile
             storePassword = keystoreProperties["storePassword"] as String
         }
     }
