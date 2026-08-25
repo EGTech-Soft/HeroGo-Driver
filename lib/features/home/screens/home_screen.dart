@@ -45,16 +45,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
-    unawaited(Get.find<AddressController>().loadCurrentLocation());
+    final locationFuture = Get.find<AddressController>().loadCurrentLocation();
     Get.find<OrderController>().getIgnoreList();
     Get.find<OrderController>().removeFromIgnoreList();
-    await Future.wait([
-      if (Get.find<ProfileController>().profileModel == null)
-        Get.find<ProfileController>().getProfile(),
-      Get.find<NotificationController>().getNotificationList(),
-      Get.find<OrderController>().getLatestOrders(),
-    ]);
+    if (Get.find<ProfileController>().profileModel == null) {
+      unawaited(Get.find<ProfileController>().getProfile());
+    }
+    unawaited(Get.find<NotificationController>().getNotificationList());
+    await Get.find<OrderController>().getLatestOrders();
     Get.find<OrderController>().initializeFilteredList();
+
+    // Refresh once more with the accurate coordinates when GPS finishes,
+    // without holding the first dashboard frame hostage to the sensor.
+    unawaited(
+      locationFuture.then((_) async {
+        await Get.find<OrderController>().getLatestOrders();
+        Get.find<OrderController>().initializeFilteredList();
+      }),
+    );
 
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(minutes: 1), (timer) async {
@@ -239,217 +247,199 @@ class _HomeScreenState extends State<HomeScreen> {
                   TitleWidget(title: 'earnings'.tr),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                  profileController.profileModel != null
-                      ? InkWell(
-                          onTap: () {
-                            Get.toNamed(RouteHelper.getCashInHandRoute());
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(
-                              Dimensions.paddingSizeDefault,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(
-                                Dimensions.radiusDefault,
-                              ),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                // Top Row
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Balance
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            'balance'.tr,
-                                            style: robotoRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeSmall,
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            profileController
-                                                    .profileModel
-                                                    ?.balance
-                                                    .toString() ??
-                                                '0',
-                                            // 'EG 0',
-                                            style: robotoBold.copyWith(
-                                              fontSize: 24,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    // Wallet Icon
-                                    GestureDetector(
-                                      onTap: () {
-                                        if (profileController
-                                                    .profileModel!
-                                                    .cashInHands! >
-                                                0 &&
-                                            profileController
-                                                    .profileModel!
-                                                    .earnings ==
-                                                1) {
-                                          Get.toNamed(
-                                            RouteHelper.getCashInHandRoute(),
-                                          );
-                                        }
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(10),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.account_balance_wallet,
-                                          color: Colors.white,
-                                          size: 28,
-                                        ),
-                                      ),
-                                    ),
-                                    // Earnings
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            'my_earnings'.tr,
-                                            style: robotoRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeSmall,
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            PriceConverterHelper.convertPrice(
-                                              profileController
-                                                  .profileModel!
-                                                  .cashInHands,
-                                            ),
-                                            style: robotoBold.copyWith(
-                                              fontSize: 24,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    // Percent Icon
-                                    Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.2),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Colors.white,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: const Icon(
-                                        Icons.percent,
-                                        color: Colors.white,
-                                        size: 24,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  height: Dimensions.paddingSizeDefault,
-                                ),
-                                // Divider
-                                Container(
-                                  height: 1,
-                                  color: Colors.white.withOpacity(0.3),
-                                ),
-                                const SizedBox(
-                                  height: Dimensions.paddingSizeDefault,
-                                ),
-                                // Bottom Stats Row
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildStatItem(
-                                        context,
-                                        label: 'total_orders'.tr,
-                                        value:
-                                            profileController
-                                                .profileModel
-                                                ?.orderCount
-                                                .toString() ??
-                                            '0',
-                                      ),
-                                    ),
-                                    Container(
-                                      height: 60,
-                                      width: 1,
-                                      color: Colors.white.withOpacity(0.3),
-                                    ),
-                                    Expanded(
-                                      child: _buildStatItem(
-                                        context,
-                                        label: 'this_week_orders'.tr,
-                                        value:
-                                            profileController
-                                                .profileModel
-                                                ?.thisWeekOrderCount
-                                                .toString() ??
-                                            '0',
-                                      ),
-                                    ),
-                                    Container(
-                                      height: 60,
-                                      width: 1,
-                                      color: Colors.white.withOpacity(0.3),
-                                    ),
-                                    Expanded(
-                                      child: _buildStatItem(
-                                        context,
-                                        label: 'todays_orders'.tr,
-                                        value:
-                                            profileController
-                                                .profileModel
-                                                ?.todaysOrderCount
-                                                .toString() ??
-                                            '0',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : const SizedBox(
-                          height: 180,
-                          child: Center(child: CircularProgressIndicator()),
+                  InkWell(
+                    onTap: () {
+                      Get.toNamed(RouteHelper.getCashInHandRoute());
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(
+                        Dimensions.paddingSizeDefault,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          Dimensions.radiusDefault,
                         ),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF1B5E20), Color(0xFF2E7D32)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          // Top Row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Balance
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'balance'.tr,
+                                      style: robotoRegular.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      profileController.profileModel?.balance
+                                              .toString() ??
+                                          '0',
+                                      // 'EG 0',
+                                      style: robotoBold.copyWith(
+                                        fontSize: 24,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Wallet Icon
+                              GestureDetector(
+                                onTap: () {
+                                  if ((profileController
+                                                  .profileModel
+                                                  ?.cashInHands ??
+                                              0) >
+                                          0 &&
+                                      profileController
+                                              .profileModel
+                                              ?.earnings ==
+                                          1) {
+                                    Get.toNamed(
+                                      RouteHelper.getCashInHandRoute(),
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.account_balance_wallet,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                ),
+                              ),
+                              // Earnings
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'my_earnings'.tr,
+                                      style: robotoRegular.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      PriceConverterHelper.convertPrice(
+                                        profileController
+                                                .profileModel
+                                                ?.cashInHands ??
+                                            0,
+                                      ),
+                                      style: robotoBold.copyWith(
+                                        fontSize: 24,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // Percent Icon
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.percent,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+                          // Divider
+                          Container(
+                            height: 1,
+                            color: Colors.white.withOpacity(0.3),
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+                          // Bottom Stats Row
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildStatItem(
+                                  context,
+                                  label: 'total_orders'.tr,
+                                  value:
+                                      profileController.profileModel?.orderCount
+                                          .toString() ??
+                                      '0',
+                                ),
+                              ),
+                              Container(
+                                height: 60,
+                                width: 1,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                              Expanded(
+                                child: _buildStatItem(
+                                  context,
+                                  label: 'this_week_orders'.tr,
+                                  value:
+                                      profileController
+                                          .profileModel
+                                          ?.thisWeekOrderCount
+                                          .toString() ??
+                                      '0',
+                                ),
+                              ),
+                              Container(
+                                height: 60,
+                                width: 1,
+                                color: Colors.white.withOpacity(0.3),
+                              ),
+                              Expanded(
+                                child: _buildStatItem(
+                                  context,
+                                  label: 'todays_orders'.tr,
+                                  value:
+                                      profileController
+                                          .profileModel
+                                          ?.todaysOrderCount
+                                          .toString() ??
+                                      '0',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 

@@ -104,7 +104,7 @@ class OrderController extends GetxController implements GetxService {
 
   // Set filtered list initially
   void initializeFilteredList() {
-    _filteredOrderList = latestOrderList;
+    _filteredOrderList = List<OrderModel>.from(latestOrderList ?? const []);
     update();
   }
 
@@ -218,10 +218,7 @@ class OrderController extends GetxController implements GetxService {
     update();
   }
 
-  Future<void> getOrderWithId(
-    int? orderId, {
-    bool showLoader = true,
-  }) async {
+  Future<void> getOrderWithId(int? orderId, {bool showLoader = true}) async {
     if (_isFetchingOrder) return;
     _isFetchingOrder = true;
 
@@ -293,19 +290,22 @@ class OrderController extends GetxController implements GetxService {
 
   Future<void> getLatestOrders() async {
     log("///////////////////////////////////");
-    List<OrderModel>? latestOrderList = await orderServiceInterface
-        .getLatestOrders();
-    if (latestOrderList != null) {
-      _latestOrderList = [];
-      List<int?> ignoredIdList = orderServiceInterface.prepareIgnoreIdList(
+    // A failed request used to leave both lists null forever, so the UI kept
+    // displaying a spinner with no retry/empty state.
+    _latestOrderList ??= <OrderModel>[];
+    _filteredOrderList ??= <OrderModel>[];
+    update();
+    final latestOrders = await orderServiceInterface.getLatestOrders();
+    if (latestOrders != null) {
+      final ignoredIdList = orderServiceInterface.prepareIgnoreIdList(
         _ignoredRequests,
       );
-      _latestOrderList!.addAll(
-        orderServiceInterface.processLatestOrders(
-          latestOrderList,
-          ignoredIdList,
-        ),
+      _latestOrderList = orderServiceInterface.processLatestOrders(
+        latestOrders,
+        ignoredIdList,
       );
+      initializeFilteredList();
+      return;
     }
     update();
   }

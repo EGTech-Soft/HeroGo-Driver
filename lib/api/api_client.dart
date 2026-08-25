@@ -22,6 +22,7 @@ class ApiClient extends GetxService {
 
   String? token;
   late Map<String, String> _mainHeaders;
+  final http.Client _httpClient = http.Client();
 
   ApiClient({required this.appBaseUrl, required this.sharedPreferences}) {
     token = sharedPreferences.getString(AppConstants.token);
@@ -48,7 +49,7 @@ class ApiClient extends GetxService {
   }) async {
     try {
       _logRequest(uri);
-      http.Response response = await http
+      http.Response response = await _httpClient
           .get(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders)
           .timeout(Duration(seconds: timeout ?? timeoutInSeconds));
       return handleResponse(response, uri, handleError);
@@ -65,7 +66,7 @@ class ApiClient extends GetxService {
   }) async {
     try {
       _logRequest(uri);
-      http.Response response = await http
+      http.Response response = await _httpClient
           .post(
             Uri.parse(appBaseUrl + uri),
             body: jsonEncode(body),
@@ -119,7 +120,7 @@ class ApiClient extends GetxService {
       }
       request.fields.addAll(body);
       http.Response response = await http.Response.fromStream(
-        await request.send(),
+        await _httpClient.send(request),
       );
       return handleResponse(response, uri, handleError);
     } catch (e) {
@@ -135,7 +136,7 @@ class ApiClient extends GetxService {
   }) async {
     try {
       _logRequest(uri);
-      http.Response response = await http
+      http.Response response = await _httpClient
           .put(
             Uri.parse(appBaseUrl + uri),
             body: jsonEncode(body),
@@ -155,7 +156,7 @@ class ApiClient extends GetxService {
   }) async {
     try {
       _logRequest(uri);
-      http.Response response = await http
+      http.Response response = await _httpClient
           .delete(Uri.parse(appBaseUrl + uri), headers: headers ?? _mainHeaders)
           .timeout(Duration(seconds: timeoutInSeconds));
       return handleResponse(response, uri, handleError);
@@ -221,6 +222,12 @@ class ApiClient extends GetxService {
     if (foundation.kDebugMode) {
       debugPrint('====> API Call: ${Uri.parse(uri).path}');
     }
+  }
+
+  @override
+  void onClose() {
+    _httpClient.close();
+    super.onClose();
   }
 }
 

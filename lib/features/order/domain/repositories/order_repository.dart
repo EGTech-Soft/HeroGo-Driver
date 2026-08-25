@@ -124,22 +124,18 @@ class OrderRepository implements OrderRepositoryInterface {
       }
     }
 
-    final lastKnown = await Geolocator.getLastKnownPosition();
-    if (lastKnown != null) {
-      return (lastKnown.latitude, lastKnown.longitude);
-    }
-
     try {
-      final current = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 6),
-        ),
-      ).timeout(const Duration(seconds: 7));
-      return (current.latitude, current.longitude);
+      // Reading a last-known position is immediate. Waiting here for a fresh
+      // GPS fix blocked every order request for up to seven seconds and made
+      // the dashboard look broken indoors or when location was disabled.
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null) {
+        return (lastKnown.latitude, lastKnown.longitude);
+      }
     } catch (_) {
-      return (0.0, 0.0);
+      // The API still needs to be queried even when location is unavailable.
     }
+    return (0.0, 0.0);
   }
 
   @override
