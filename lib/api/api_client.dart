@@ -6,6 +6,7 @@ import 'package:tayer_delivery/common/models/error_response.dart';
 import 'package:tayer_delivery/util/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get/get_connect/http/src/request/request.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -38,6 +39,26 @@ class ApiClient extends GetxService {
     if (token != null && token.trim().isNotEmpty) {
       _mainHeaders['Authorization'] = 'Bearer ${token.trim()}';
     }
+  }
+
+  /// Only a 401 returned for the bearer token that is still active may log
+  /// the driver out. A request started before login can otherwise complete
+  /// late and erase the newly-created session.
+  bool isUnauthorizedForCurrentSession(Response response) {
+    final String? activeToken = token?.trim();
+    String? authorization;
+    for (final MapEntry<String, String> header
+        in response.request?.headers.entries ??
+            const <MapEntry<String, String>>[]) {
+      if (header.key.toLowerCase() == 'authorization') {
+        authorization = header.value;
+        break;
+      }
+    }
+    if (activeToken == null || activeToken.isEmpty || authorization == null) {
+      return false;
+    }
+    return authorization.trim() == 'Bearer $activeToken';
   }
 
   Future<Response> getData(
@@ -177,6 +198,13 @@ class ApiClient extends GetxService {
     Response response0 = Response(
       body: body ?? response.body,
       bodyString: response.body.toString(),
+      request: response.request == null
+          ? null
+          : Request(
+              headers: response.request!.headers,
+              method: response.request!.method,
+              url: response.request!.url,
+            ),
       headers: response.headers,
       statusCode: response.statusCode,
       statusText: response.reasonPhrase,
@@ -189,12 +217,18 @@ class ApiClient extends GetxService {
         response0 = Response(
           statusCode: response0.statusCode,
           body: response0.body,
+          bodyString: response0.bodyString,
+          request: response0.request,
+          headers: response0.headers,
           statusText: errorResponse.errors![0].message,
         );
       } else if (response0.body.toString().startsWith('{message')) {
         response0 = Response(
           statusCode: response0.statusCode,
           body: response0.body,
+          bodyString: response0.bodyString,
+          request: response0.request,
+          headers: response0.headers,
           statusText: response0.body['message'],
         );
       }

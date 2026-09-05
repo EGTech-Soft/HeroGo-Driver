@@ -113,7 +113,7 @@ class AuthRepository implements AuthRepositoryInterface {
       token,
       sharedPreferences.getString(AppConstants.languageCode),
     );
-    sharedPreferences.setString(AppConstants.zoneTopic, zoneTopic);
+    await sharedPreferences.setString(AppConstants.zoneTopic, zoneTopic);
 
     return await sharedPreferences.setString(AppConstants.token, token);
   }
@@ -146,17 +146,22 @@ class AuthRepository implements AuthRepositoryInterface {
   }
 
   bool _isValidAccessToken(String? token) {
-    if (token == null || token.trim().isEmpty) return false;
-    return token.trim().split('.').length == 3;
+    // The delivery API intentionally issues an opaque 120-character token,
+    // not a three-part JWT. Treat every non-empty server token as valid and
+    // let authenticated API responses decide whether it has expired.
+    return token != null && token.trim().isNotEmpty;
   }
 
   @override
   Future<bool> clearSharedData() async {
     if (!GetPlatform.isWeb) {
       await FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.topic);
-      FirebaseMessaging.instance.unsubscribeFromTopic(
-        sharedPreferences.getString(AppConstants.zoneTopic)!,
+      final String? zoneTopic = sharedPreferences.getString(
+        AppConstants.zoneTopic,
       );
+      if (zoneTopic != null && zoneTopic.trim().isNotEmpty) {
+        await FirebaseMessaging.instance.unsubscribeFromTopic(zoneTopic);
+      }
       String token = await getUserToken();
       final String? deviceToken = await FirebaseMessaging.instance.getToken();
       apiClient.postData(AppConstants.tokenUri, {
@@ -168,6 +173,7 @@ class AuthRepository implements AuthRepositoryInterface {
     await sharedPreferences.remove(AppConstants.token);
     await sharedPreferences.setStringList(AppConstants.ignoreList, []);
     await sharedPreferences.remove(AppConstants.userAddress);
+    apiClient.token = null;
     apiClient.updateHeader(null, null);
     return true;
   }

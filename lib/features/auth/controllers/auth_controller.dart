@@ -14,61 +14,61 @@ import '../domain/models/regions_model.dart';
 
 class AuthController extends GetxController implements GetxService {
   final AuthServiceInterface authServiceInterface;
-  AuthController({required this.authServiceInterface}){
+  AuthController({required this.authServiceInterface}) {
     _notification = authServiceInterface.isNotificationActive();
   }
 
   bool _isActiveRememberMe = false;
   bool get isActiveRememberMe => _isActiveRememberMe;
-  
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  
+
   bool _notification = true;
   bool get notification => _notification;
-  
+
   XFile? _pickedImage;
   XFile? get pickedImage => _pickedImage;
-  
+
   List<XFile> _pickedIdentities = [];
   List<XFile> get pickedIdentities => _pickedIdentities;
-  
+
   final List<String?> _dmTypeList = ['مستقل', 'على اساس الراتب'];
   List<String?> get dmTypeList => _dmTypeList;
-  
+
   int _dmTypeIndex = 0;
   int get dmTypeIndex => _dmTypeIndex;
-  
+
   List<CarTypeModel>? _vehicles;
   List<CarTypeModel>? get vehicles => _vehicles;
-  
+
   List<int?>? _vehicleIds;
   List<int?>? get vehicleIds => _vehicleIds;
-  
+
   int? _vehicleIndex = 0;
   int? get vehicleIndex => _vehicleIndex;
-  
+
   double _dmStatus = 0.4;
   double get dmStatus => _dmStatus;
-  
+
   bool _lengthCheck = false;
   bool get lengthCheck => _lengthCheck;
-  
+
   bool _numberCheck = false;
   bool get numberCheck => _numberCheck;
-  
+
   bool _uppercaseCheck = false;
   bool get uppercaseCheck => _uppercaseCheck;
-  
+
   bool _lowercaseCheck = false;
   bool get lowercaseCheck => _lowercaseCheck;
-  
+
   bool _spatialCheck = false;
   bool get spatialCheck => _spatialCheck;
-  
+
   bool _showPassView = false;
   bool get showPassView => _showPassView;
-  
+
   bool _acceptTerms = true;
   bool get acceptTerms => _acceptTerms;
 
@@ -89,7 +89,12 @@ class AuthController extends GetxController implements GetxService {
     Response response = await authServiceInterface.login(phone, password);
     ResponseModel responseModel;
     if (response.statusCode == 200) {
-      authServiceInterface.saveUserToken(response.body['token'], response.body['topic']);
+      // Persist the access token and update ApiClient headers before any
+      // authenticated notification/profile request is allowed to start.
+      await authServiceInterface.saveUserToken(
+        response.body['token'],
+        response.body['topic'],
+      );
       await authServiceInterface.updateToken();
       responseModel = ResponseModel(true, 'successful');
     } else {
@@ -103,11 +108,20 @@ class AuthController extends GetxController implements GetxService {
   Future<void> registerDeliveryMan(DeliveryManBodyModel deliveryManBody) async {
     _isLoading = true;
     update();
-    List<MultipartBody> multiParts = authServiceInterface.prepareMultiPartsBody(_pickedImage, _pickedIdentities);
-    bool isSuccess = await authServiceInterface.registerDeliveryMan(deliveryManBody, multiParts);
+    List<MultipartBody> multiParts = authServiceInterface.prepareMultiPartsBody(
+      _pickedImage,
+      _pickedIdentities,
+    );
+    bool isSuccess = await authServiceInterface.registerDeliveryMan(
+      deliveryManBody,
+      multiParts,
+    );
     if (isSuccess) {
       Get.offAllNamed(RouteHelper.getSignInRoute());
-      showCustomSnackBar('delivery_man_registration_successful'.tr, isError: false);
+      showCustomSnackBar(
+        'delivery_man_registration_successful'.tr,
+        isError: false,
+      );
     }
     _isLoading = false;
     update();
@@ -119,7 +133,7 @@ class AuthController extends GetxController implements GetxService {
       _vehicles = [];
       _vehicleIds = [];
       _vehicles!.addAll(vehicles);
-      for(var vehicle in vehicles) {
+      for (var vehicle in vehicles) {
         _vehicleIds!.add(vehicle.id);
       }
     }
@@ -128,7 +142,7 @@ class AuthController extends GetxController implements GetxService {
 
   void setVehicleIndex(int? index, bool notify) {
     _vehicleIndex = index;
-    if(notify) {
+    if (notify) {
       vehicles![vehicleIndex!];
       carTypeId = vehicles![vehicleIndex!].id.toString();
       update();
@@ -139,9 +153,9 @@ class AuthController extends GetxController implements GetxService {
     await authServiceInterface.updateToken();
   }
 
-  void dmStatusChange(double value, {bool isUpdate = true}){
+  void dmStatusChange(double value, {bool isUpdate = true}) {
     _dmStatus = value;
-    if(isUpdate) {
+    if (isUpdate) {
       update();
     }
   }
@@ -164,8 +178,16 @@ class AuthController extends GetxController implements GetxService {
     return await authServiceInterface.clearSharedData();
   }
 
-  void saveUserNumberAndPassword(String number, String password, String countryCode) {
-    authServiceInterface.saveUserNumberAndPassword(number, password, countryCode);
+  void saveUserNumberAndPassword(
+    String number,
+    String password,
+    String countryCode,
+  ) {
+    authServiceInterface.saveUserNumberAndPassword(
+      number,
+      password,
+      countryCode,
+    );
   }
 
   String getUserNumber() {
@@ -200,7 +222,7 @@ class AuthController extends GetxController implements GetxService {
 
   void setDMTypeIndex(int dmType, bool notify) {
     _dmTypeIndex = dmType;
-    if(notify) {
+    if (notify) {
       update();
     }
   }
@@ -220,15 +242,16 @@ class AuthController extends GetxController implements GetxService {
   // }
 
   void pickDmImageForRegistration(bool isLogo, bool isRemove) async {
-    if(isRemove) {
+    if (isRemove) {
       _pickedImage = null;
       _pickedIdentities = [];
-    }else {
+    } else {
       if (isLogo) {
         _pickedImage = await authServiceInterface.pickImageFromGallery();
       } else {
-        XFile? pickedIdentities = await authServiceInterface.pickImageFromGallery();
-        if(pickedIdentities != null) {
+        XFile? pickedIdentities = await authServiceInterface
+            .pickImageFromGallery();
+        if (pickedIdentities != null) {
           _pickedIdentities.add(pickedIdentities);
         }
       }
@@ -236,7 +259,7 @@ class AuthController extends GetxController implements GetxService {
     }
   }
 
-  void removeDmImage(){
+  void removeDmImage() {
     _pickedImage = null;
     update();
   }
@@ -246,21 +269,21 @@ class AuthController extends GetxController implements GetxService {
     update();
   }
 
-  void showHidePass({bool isUpdate = true}){
-    _showPassView = ! _showPassView;
-    if(isUpdate) {
+  void showHidePass({bool isUpdate = true}) {
+    _showPassView = !_showPassView;
+    if (isUpdate) {
       update();
     }
   }
 
-  void validPassCheck(String pass, {bool isUpdate = true}){
+  void validPassCheck(String pass, {bool isUpdate = true}) {
     _lengthCheck = false;
     // _numberCheck = false;
     // _uppercaseCheck = false;
     // _lowercaseCheck = false;
     // _spatialCheck = false;
 
-    if(pass.length > 7){
+    if (pass.length > 7) {
       _lengthCheck = true;
     }
     // if(pass.contains(RegExp(r'[a-z]'))){
@@ -275,7 +298,7 @@ class AuthController extends GetxController implements GetxService {
     // if(pass.contains(RegExp(r'[\d+]'))){
     //   _numberCheck = true;
     // }
-    if(isUpdate) {
+    if (isUpdate) {
       update();
     }
   }
@@ -283,26 +306,25 @@ class AuthController extends GetxController implements GetxService {
   int? _selectedIdentityTypeIndex = 0;
   int? get selectedIdentityTypeIndex => _selectedIdentityTypeIndex;
 
-  final List<String?> _UserIdentityTypesList = ['هوية وطنية', 'إقامة'] ;
+  final List<String?> _UserIdentityTypesList = ['هوية وطنية', 'إقامة'];
   List<String?> get UserIdentityTypesList => _UserIdentityTypesList;
 
   Future<void> setIdentityIndex(int? index, {bool canUpdate = true}) async {
     _selectedIdentityTypeIndex = index;
-    if(canUpdate){
+    if (canUpdate) {
       UserIdentityTypesList[selectedIdentityTypeIndex!];
       update();
     }
-    if(index == 0){
+    if (index == 0) {
       identityId = 'NV25G1PuOnQ=';
-    }
-    else{
+    } else {
       identityId = 'oIcaYzeDfQQ=';
     }
   }
 
   /////Regions
 
-  final List<RegionsModel> regions = [] ;
+  final List<RegionsModel> regions = [];
   int? selectedRegionIndex = -1;
 
   Future<void> requestRegions() async {
@@ -312,6 +334,7 @@ class AuthController extends GetxController implements GetxService {
     }
     update();
   }
+
   Future<void> onRegionSelect(int index) async {
     regionId = regions[index].id;
     cityId = null;
@@ -321,7 +344,8 @@ class AuthController extends GetxController implements GetxService {
   final List<RegionCitiesModel> cities = [];
 
   Future<void> requestCities(String? id) async {
-    List<RegionCitiesModel>? cities = await authServiceInterface.getRegionCities(id);
+    List<RegionCitiesModel>? cities = await authServiceInterface
+        .getRegionCities(id);
     if (cities != null) {
       this.cities.addAll(cities);
     }
@@ -335,5 +359,4 @@ class AuthController extends GetxController implements GetxService {
   void setBirthDate(DateTime date) {
     birthDateSend.value = "${date.year}${date.month}${date.day}";
   }
-
 }
