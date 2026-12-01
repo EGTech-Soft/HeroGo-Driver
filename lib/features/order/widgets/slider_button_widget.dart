@@ -31,7 +31,7 @@ class SliderButton extends StatefulWidget {
   final Alignment alignLabel;
   final BoxShadow boxShadow;
   final Widget icon;
-  final Function action;
+  final VoidCallback action;
 
   ///Make it false if you want to deactivate the shimmer effect.
   final bool shimmer;
@@ -94,90 +94,38 @@ class SliderButtonState extends State<SliderButton> {
 
   @override
   Widget build(BuildContext context) {
-    return flag == true
-        ? _control()
-        : widget.dismissible == true
-        ? Container()
-        : Container(child: _control());
+    if (flag != true && widget.dismissible) {
+      return Container();
+    }
+
+    return _control();
   }
 
-  Widget _control() => Container(
-    height: widget.height,
-    width: widget.width,
-    decoration: BoxDecoration(
-      color: widget.disable
-          ? Colors.grey.shade700
-          : Get.isDarkMode
-          ? Colors.white12
-          : widget.backgroundColor,
-      borderRadius: BorderRadius.circular(widget.radius),
-    ),
-    alignment: widget.isLtr ? Alignment.centerLeft : Alignment.centerRight,
-    child: Stack(
-      alignment: widget.isLtr ? Alignment.centerLeft : Alignment.centerRight,
-      children: <Widget>[
-        Container(
-          alignment: widget.alignLabel,
-          child: widget.shimmer && !widget.disable
-              ? Shimmer(color: widget.highlightedColor, child: widget.label!)
-              : widget.label,
-        ),
+  Widget _control() {
+    final Widget content =
+        widget.shimmer && !widget.disable && widget.label != null
+        ? Shimmer(color: widget.highlightedColor, child: widget.label!)
+        : widget.label ?? widget.child ?? const SizedBox.shrink();
 
-        widget.disable
-            ? Tooltip(
-                verticalOffset: 50,
-                message: 'Button is disabled',
-                child: Container(
-                  width: widget.width - (widget.height),
-                  height: widget.height,
-                  alignment: widget.isLtr
-                      ? Alignment.centerLeft
-                      : Alignment.centerRight,
-                  padding: EdgeInsets.only(
-                    left: widget.isLtr
-                        ? (widget.height - widget.buttonSize) / 2
-                        : 0,
-                    right: widget.isLtr
-                        ? 0
-                        : (widget.height - widget.buttonSize) / 2,
-                  ),
-                  child:
-                      _child ??
-                      Container(
-                        height: widget.buttonSize,
-                        width: widget.buttonSize,
-                        decoration: BoxDecoration(
-                          boxShadow: [widget.boxShadow],
-                          color: Colors.grey,
-                          borderRadius: BorderRadius.circular(widget.radius),
-                        ),
-                        child: Center(child: widget.icon),
-                      ),
-                ),
-              )
-            : Dismissible(
-                key: ValueKey(flag),
-                direction: widget.isLtr
-                    ? (Directionality.of(context) == TextDirection.rtl
-                          ? DismissDirection.endToStart
-                          : DismissDirection.startToEnd)
-                    : (Directionality.of(context) == TextDirection.rtl
-                          ? DismissDirection.startToEnd
-                          : DismissDirection.endToStart),
-                dismissThresholds: {
-                  widget.isLtr
-                          ? (Directionality.of(context) == TextDirection.rtl
-                                ? DismissDirection.endToStart
-                                : DismissDirection.startToEnd)
-                          : (Directionality.of(context) == TextDirection.rtl
-                                ? DismissDirection.startToEnd
-                                : DismissDirection.endToStart):
-                      widget.dismissThresholds,
-                },
-
-                ///gives direction of swipping in argument.
-                onDismissed: (dir) async {
-                  log("===============dir: $dir");
+    return Container(
+      height: widget.height,
+      width: widget.width,
+      decoration: BoxDecoration(
+        color: widget.disable
+            ? Colors.grey.shade700
+            : Get.isDarkMode
+            ? Colors.white12
+            : widget.backgroundColor,
+        borderRadius: BorderRadius.circular(widget.radius),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(widget.radius),
+          onTap: widget.disable
+              ? null
+              : () async {
                   setState(() {
                     if (widget.dismissible) {
                       flag = false;
@@ -187,8 +135,7 @@ class SliderButtonState extends State<SliderButton> {
                   });
 
                   widget.action();
-                  if (widget.vibrationFlag &&
-                      (await Vibration.hasVibrator())!) {
+                  if (widget.vibrationFlag && (await Vibration.hasVibrator())) {
                     try {
                       Vibration.vibrate(duration: 200);
                     } catch (e) {
@@ -198,36 +145,35 @@ class SliderButtonState extends State<SliderButton> {
                     }
                   }
                 },
-                child: Container(
-                  width: widget.width - (widget.height),
-                  height: widget.height,
-                  alignment: widget.isLtr
-                      ? Alignment.centerLeft
-                      : Alignment.centerRight,
-                  padding: EdgeInsets.only(
-                    left: widget.isLtr
-                        ? (widget.height - widget.buttonSize) / 2
-                        : 0,
-                    right: widget.isLtr
-                        ? 0
-                        : (widget.height - widget.buttonSize) / 2,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (widget.isLtr) ...[
+                  Container(
+                    height: widget.buttonSize,
+                    width: widget.buttonSize,
+                    alignment: Alignment.center,
+                    child: widget.icon,
                   ),
-                  child:
-                      _child ??
-                      Container(
-                        height: widget.buttonSize,
-                        width: widget.buttonSize,
-                        decoration: BoxDecoration(
-                          boxShadow: [widget.boxShadow],
-                          color: widget.buttonColor,
-                          borderRadius: BorderRadius.circular(widget.radius),
-                        ),
-                        child: Center(child: widget.icon),
-                      ),
-                ),
-              ),
-        const SizedBox.expand(),
-      ],
-    ),
-  );
+                  Expanded(child: Center(child: content)),
+                  const SizedBox(width: 0),
+                ] else ...[
+                  const SizedBox(width: 0),
+                  Expanded(child: Center(child: content)),
+                  Container(
+                    height: widget.buttonSize,
+                    width: widget.buttonSize,
+                    alignment: Alignment.center,
+                    child: widget.icon,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

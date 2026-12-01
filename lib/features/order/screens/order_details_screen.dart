@@ -1137,7 +1137,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
 
                                   Get.find<SplashController>()
                                           .getModuleConfig(
-                                            controllerOrderModel!.moduleType,
+                                            controllerOrderModel.moduleType,
                                           )
                                           .addOn!
                                       ? Row(
@@ -1164,7 +1164,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
 
                                   Get.find<SplashController>()
                                           .getModuleConfig(
-                                            controllerOrderModel!.moduleType,
+                                            controllerOrderModel.moduleType,
                                           )
                                           .addOn!
                                       ? Divider(
@@ -1383,7 +1383,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                               MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
-                                              "${Get.find<SplashController>().configModel!.additionalChargeName!}"
+                                              Get.find<SplashController>()
+                                                  .configModel!
+                                                  .additionalChargeName!
                                                   .tr,
                                               style: robotoRegular.copyWith(
                                                 fontWeight: FontWeight.bold,
@@ -2062,8 +2064,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                       //           ],
                                       //         )
                                       //       :
-                                      SliderButton(
-                                        action: () {
+                                      CustomButtonWidget(
+                                        onPressed: () {
                                           log("------------");
                                           String? status =
                                               controllerOrderModel.orderStatus;
@@ -2219,63 +2221,61 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen>
                                             );
                                           }
                                         },
-                                        label: Text(
-                                          (parcel && accepted)
-                                              ? 'swipe_to_pick_up_parcel'.tr
-                                              // 'swipe_to_confirm_delivery'.tr
-                                              : (cod &&
-                                                    accepted &&
-                                                    !restConfModel &&
-                                                    !selfDelivery)
-                                              ? 'swipe_to_pick_up_parcel'.tr
-                                              //  'swipe_to_confirm_order'.tr
-                                              : pickedUp!
-                                              ? parcel
-                                                    ? 'swipe_to_deliver_parcel'
-                                                          .tr
-                                                    : 'swipe_to_deliver_order'
-                                                          .tr
-                                              : handover!
-                                              ? parcel
-                                                    ? 'swipe_to_pick_up_parcel'
-                                                          .tr
-                                                    : 'swipe_to_pick_up_order'
-                                                          .tr
-                                              : '',
-                                          style: robotoMedium.copyWith(
-                                            fontSize: Dimensions.fontSizeLarge,
-                                            color: Theme.of(
-                                              context,
-                                            ).primaryColor,
-                                          ),
-                                        ),
-                                        dismissThresholds: 0.5,
-                                        dismissible: false,
-                                        shimmer: true,
-                                        width: 1170,
-                                        height: 60,
-                                        buttonSize: 50,
-                                        radius: 10,
-                                        icon: Center(
-                                          child: Icon(
-                                            Icons.double_arrow_sharp,
-                                            color: Colors.white,
-                                            size: 20.0,
-                                          ),
-                                        ),
-                                        isLtr: true,
-                                        boxShadow: const BoxShadow(
-                                          blurRadius: 0,
-                                        ),
-                                        buttonColor: Theme.of(
-                                          context,
-                                        ).primaryColor,
-                                        backgroundColor: const Color(
-                                          0xffF4F7FC,
-                                        ),
-                                        baseColor: Theme.of(
-                                          context,
-                                        ).primaryColor,
+                                        buttonText:
+                                            // Text(
+                                            (parcel && accepted)
+                                            ? 'swipe_to_pick_up_parcel'.tr
+                                            // 'swipe_to_confirm_delivery'.tr
+                                            : (cod &&
+                                                  accepted &&
+                                                  !restConfModel &&
+                                                  !selfDelivery)
+                                            ? 'swipe_to_pick_up_parcel'.tr
+                                            //  'swipe_to_confirm_order'.tr
+                                            : pickedUp!
+                                            ? parcel
+                                                  ? 'swipe_to_deliver_parcel'.tr
+                                                  : 'swipe_to_deliver_order'.tr
+                                            : handover!
+                                            ? parcel
+                                                  ? 'swipe_to_pick_up_parcel'.tr
+                                                  : 'swipe_to_pick_up_order'.tr
+                                            : '',
+                                        // style: robotoMedium.copyWith(
+                                        //   fontSize:
+                                        //       Dimensions.fontSizeLarge,
+                                        //   color: Theme.of(
+                                        //     context,
+                                        //   ).primaryColor,
+                                        // ),
+                                        // ),
+                                        // dismissThresholds: 0.5,
+                                        // dismissible: false,
+                                        // shimmer: true,
+                                        // width: 1170,
+                                        // height: 60,
+                                        // buttonSize: 50,
+                                        // radius: 10,
+                                        // icon: Center(
+                                        //   child: Icon(
+                                        //     Icons.double_arrow_sharp,
+                                        //     color: Colors.white,
+                                        //     size: 20.0,
+                                        //   ),
+                                        // ),
+                                        // isLtr: true,
+                                        // boxShadow: const BoxShadow(
+                                        //   blurRadius: 0,
+                                        // ),
+                                        // buttonColor: Theme.of(
+                                        //   context,
+                                        // ).primaryColor,
+                                        // backgroundColor: const Color(
+                                        //   0xffF4F7FC,
+                                        // ),
+                                        // baseColor: Theme.of(
+                                        //   context,
+                                        // ).primaryColor,
                                       )
                                     : const SizedBox()
                               : const SizedBox(),
