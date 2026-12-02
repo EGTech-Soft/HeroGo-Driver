@@ -7,7 +7,7 @@ class AppConstants {
 
   ///Flutter sdk 3.24.3
 
-  static const String baseUrl = 'https://herogo.shop';
+  static const String baseUrl = 'https://herogo.cloud';
 
   static const String configUri = '/api/v1/config';
   static const String forgetPasswordUri =
